@@ -18,8 +18,8 @@ teardown() {
 
 @test "constants.sh - TILING_REVAMPED_VERSION matches the changelog" {
   local changelog
-  changelog="$(grep -m1 -E '^##? \[[0-9]' "${BATS_TEST_DIRNAME}/../../../CHANGELOG.md" \
-    | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')"
+  changelog="$(sed -nE 's/^##? \[([0-9]+\.[0-9]+\.[0-9]+)\].*/\1/p' "${BATS_TEST_DIRNAME}/../../../CHANGELOG.md" \
+    | sed -n 1p)"
 
   [[ "${TILING_REVAMPED_VERSION}" == "${changelog}" ]]
 }
