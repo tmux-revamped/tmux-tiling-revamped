@@ -22,7 +22,7 @@ Every member holds these without exception. This file is what enforces them: a r
 - **Nothing beyond the plugin.** A repository holds the plugin, its tests, CI, its docs, [`AGENTS.md`](AGENTS.md), this file, and the coding agent's instruction file, which only imports those two. No family folder, no family tooling, no AI tooling such as agent definitions, prompts or editor assistant settings.
 - **A rewrite keeps every value.** A rewrite or a rename keeps every value the old version read for a setting, with its unit: each spelling of on and off, each word such as `off` or `none`, a number in the unit it had. Dropping a value or changing a unit is a breaking change the owner decides; it never follows from the alias rule, which is about names.
 - **POSIX code, bats tests.** Every shell script a member ships is POSIX `sh`: the entry point, the command-line tool, the library, the screens and the shell scripts CI runs. Its tests are bats and its coverage is bashcov, which run on bash, so the suites and their helpers are the only bash; no other test runner or coverage tool is used.
-- **Validated at zero findings.** Every file kind a member tracks that has a validator is checked by it in `make lint` and in CI, ShellCheck first, and the change stops at a single error or warning. A finding is fixed in the code. Nothing silences one: no disable or ignore directive in a file, no exclusion in a validator's configuration, no lowered severity and no skipped file.
+- **Validated at zero findings.** Every file kind a member tracks that has a validator is checked by it in `make lint` and in CI, ShellCheck first, and the change stops at a single error or warning. A finding is fixed in the code. Nothing silences one: no disable or ignore directive in a file, no exclusion in a validator's configuration, no lowered severity and no skipped file. The only validator configuration is `.markdownlint-cli2.jsonc`, which turns MD013 off, sets MD024 to siblings only and lists the HTML elements the READMEs use, and `.rubocop.yml`, which names the target Ruby and turns new cops on.
 - **Both platforms.** Every feature works in full on Linux and on macOS, as Platforms describes.
 - **doctor in every member.** Every member has `bin/<tool>`, which answers `help`, `version` and `doctor` as Commands describes, and `doctor` names every dependency with its path and version.
 - **gum interface.** Every member draws its terminal interface with gum, and where gum cannot draw it falls back byte for byte to the plain interface, as Terminal interface describes.
@@ -37,7 +37,7 @@ Every member holds these without exception. This file is what enforces them: a r
 - **In step.** A change to this file or to an identical file lands in every member in the same task.
 
 | Member | What it does | Repository |
-|:-------|:-------------|:-----------|
+| :------- | :------------- | :----------- |
 | tmux-autoreload-revamped | Edit your tmux config, save, and watch it reload itself, no key, no command | [tmux-revamped/tmux-autoreload-revamped](https://github.com/tmux-revamped/tmux-autoreload-revamped) |
 | tmux-battery-revamped | Battery status for your tmux status bar, without ever blocking the status render | [tmux-revamped/tmux-battery-revamped](https://github.com/tmux-revamped/tmux-battery-revamped) |
 | tmux-bluetooth-revamped | Every connected Bluetooth device and its battery in your tmux status bar, without blocking the render | [tmux-revamped/tmux-bluetooth-revamped](https://github.com/tmux-revamped/tmux-bluetooth-revamped) |
@@ -91,7 +91,7 @@ Windows is not a supported platform, and Homebrew on Linux is not a supported ro
 Every member has a command-line tool, `bin/<tool>`, where `<tool>` is the entry point's name without `.tmux`, such as `cpu-revamped`. It answers the same three commands as every other member.
 
 | Command | Prints | Exit |
-|:--------|:-------|:-----|
+| :-------- | :------- | :----- |
 | `help`, `-h`, `--help` | The help page on stdout | 0 |
 | `version`, `-V`, `--version` | `<tool> X.Y.Z`, then one `key: value` context line | 0 |
 | `doctor` | One row per dependency | 1 only when a required one is missing |
@@ -127,9 +127,9 @@ The plain page has no colour, no emoji and no bracketed level tags. On a termina
 - No member reads a bare name such as `INTERVAL`, and none takes its internal variables from the environment: a member either assigns each one outright, or its entry point clears every inherited `REVAMPED_` variable before anything runs. Only the test switches, which all start with `REVAMPED_TEST_`, such as `REVAMPED_TEST_GUM`, survive the clearing.
 - No internal variable has the name of a setting's environment variable: `<TOOL>_<SETTING>` belongs to the setting alone. A global of that name, assigned when the library loads, replaces what the person exported before the settings are read, so the setting is ignored with no error.
 - No internal variable is exported. An exported variable reaches every program the member starts, its popups, its helpers and its own tool among them, where a name shaped like a setting reads as the person's setting.
-- Anything required and not given is asked for when stdin is a terminal: `Label [default]: ` on stderr, up to three tries for a required value.
+- Anything required and not given is asked for when stdin is a terminal: the prompt `Label [default]:` and a space, on stderr, up to three tries for a required value.
 - Without a terminal the tool never waits on a prompt. It stops with the usage hint under Diagnostics.
-- A destructive step, such as deleting a saved session, asks the person to type its name: `Type work to delete, or anything else to stop: `.
+- A destructive step, such as deleting a saved session, asks the person to type its name after the prompt `Type work to delete, or anything else to stop:` and a space.
 - With no arguments on a terminal, a tool with several jobs offers a menu headed `What would you like to do?`, numbered on the plain interface and a `gum choose` list where gum draws; a tool with one job asks for its inputs directly.
 
 ## Output
@@ -177,7 +177,7 @@ Every README shows the plugin running for real: an animated `screens/hero.gif` u
 ## Diagnostics
 
 | Kind | Form |
-|:-----|:-----|
+| :----- | :----- |
 | Error | `<tool>: <message>` |
 | Warning | `<tool>: warning: <message>` |
 | Refusal before any harm | `<tool>: stopped: <reason>.` |
@@ -220,7 +220,7 @@ The flavor is `gnu`, `uutils`, `bsd`, `mawk`, `busybox` or `unknown`. It comes f
 Every tool that can be installed in more than one version on a supported system is tested in every one of them. Every member runs on the six toolsets below, and CI runs the whole suite on each:
 
 | Toolset | What it is |
-|:--------|:-----------|
+| :-------- | :----------- |
 | Linux, uutils | Ubuntu's default since 25.10: uutils coreutils, with GNU sed and mawk |
 | Linux, GNU | GNU coreutils and gawk |
 | Linux, BusyBox | BusyBox's applets first on `PATH`: coreutils, awk, sed, grep, find and the rest |
@@ -252,7 +252,7 @@ Every tool that can be installed in more than one version on a supported system 
 - The console sample at the top of every README is output copied from a real run.
 - The README tables, the help page, the man page, the completions and the member's rows in the key allocation list the same options, keys, placeholders and commands. They are written by hand, and a change to one is made in all of them in the same commit.
 - A man page, `man/<tool>.1`.
-- Completions for bash, zsh and fish under `completions/`.
+- Completions for bash, zsh and fish under `completions/`. A fish option whose value is a fixed list or free text completes with `-x`, so fish never offers a file there; only an option that takes a path keeps `-r`. A bats test loads each completion in its shell.
 - A new option goes into the help page, the man page, all three completions and the README, in the same commit.
 
 ## Issues
@@ -281,7 +281,7 @@ The issue forms under `.github/ISSUE_TEMPLATE/` are identical in every member: a
 - Dependabot updates the GitHub Actions and the release tooling, and Renovate updates the runner labels, `.ruby-version` and the Gemfile, so each update arrives once. Both look for updates three times a day, at 05:00, 13:00 and 21:00 UTC. Every bot pull request merges itself once CI passes: every hour, and on demand, `bot-merge.yml` lists the open bot pull requests, squash-merges each one whose checks all passed at its head commit with a fixed commit body, then starts `ci` on `main` with `gh workflow run`, since a merge made with `GITHUB_TOKEN` starts no workflow by itself. The bot opens the same pull request in every member, so an identical file stays identical everywhere. None is merged by hand.
 - Every action, `actions/*` and `github/*` included, is pinned to a full commit SHA with no version comment, and every container image to a digest, because zizmor's policy requires it and a tag can move. A `uses:` line longer than 80 characters puts the reference on the next line. Dependabot finds the tag of each SHA and proposes the newer one.
 - No workflow runs on `workflow_run` or `pull_request_target`, which zizmor flags as dangerous. zizmor runs with the auditor persona, so a finding of any confidence fails `security`, and every `write` permission carries a trailing comment saying why, which zizmor requires.
-- These files are identical in every member: [`FAMILY.md`](FAMILY.md), the coding agent's instruction file, `.editorconfig`, `.yamllint.yml`, [`.shellcheckrc`](.shellcheckrc), [`.github/actionlint.yaml`](.github/actionlint.yaml), [`.github/dependabot.yml`](.github/dependabot.yml), `renovate.json`, `.releaserc.json`, `.github/workflows/release.yml`, `.github/workflows/bot-merge.yml`, `.github/macos-legs.json`, `Gemfile`, `Gemfile.lock`, `.ruby-version`, `.simplecov`, `.github/scripts/toolset.sh`, `.github/scripts/set-version.sh`, `.github/scripts/ci-state.sh`, `.github/scripts/recover.sh`, `test/ci-state.bats`, `test/recover.bats`, the shared library modules `lib/cache.sh`, `lib/cli.sh`, `lib/command.sh`, `lib/doctor.sh`, `lib/log.sh`, `lib/notify.sh`, `lib/platform.sh`, `lib/publish.sh`, `lib/ticker.sh`, `lib/tmux.sh`, `lib/ui.sh` and `lib/table.awk`, their suites, `test/bin/gum`, `test/on_tty.py`, [`test/helpers.bash`](test/helpers.bash), [`test/tmux_helpers.bash`](test/tmux_helpers.bash), `screens/common.tape`, `screens/record.sh`, `screens/finish.sh`, `.github/scripts/coverage-gate.py`, `.github/scripts/bashcov-run.rb`, `.github/scripts/bashcov-lexer.rb`, `.github/scripts/bashcov-lexer.test.rb`, `.github/scripts/linux-coverage.sh`, `LICENSE`, [`.github/FUNDING.yml`](.github/FUNDING.yml), [`.github/CODEOWNERS`](.github/CODEOWNERS) and the issue templates. A member that does not carry one yet lists it under Gaps against FAMILY.md.
+- These files are identical in every member: [`FAMILY.md`](FAMILY.md), the coding agent's instruction file, `.editorconfig`, `.yamllint.yml`, [`.shellcheckrc`](.shellcheckrc), [`.github/actionlint.yaml`](.github/actionlint.yaml), [`.github/dependabot.yml`](.github/dependabot.yml), `renovate.json`, `.releaserc.json`, `.github/workflows/release.yml`, `.github/workflows/bot-merge.yml`, `.github/macos-legs.json`, `.markdownlint-cli2.jsonc`, `.rubocop.yml`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `Gemfile`, `Gemfile.lock`, `.ruby-version`, `.simplecov`, `.github/scripts/toolset.sh`, `.github/scripts/set-version.sh`, `.github/scripts/ci-state.sh`, `.github/scripts/recover.sh`, `.github/scripts/lint.sh`, `.github/scripts/targets.sh`, `.github/scripts/install.sh`, `.github/scripts/changelog-headings.sh`, `test/ci-state.bats`, `test/recover.bats`, `test/changelog-headings.bats`, the shared library modules `lib/cache.sh`, `lib/cli.sh`, `lib/command.sh`, `lib/doctor.sh`, `lib/log.sh`, `lib/notify.sh`, `lib/platform.sh`, `lib/publish.sh`, `lib/ticker.sh`, `lib/tmux.sh`, `lib/ui.sh` and `lib/table.awk`, their suites, `test/bin/gum`, `test/on_tty.py`, [`test/helpers.bash`](test/helpers.bash), [`test/tmux_helpers.bash`](test/tmux_helpers.bash), `screens/common.tape`, `screens/record.sh`, `screens/finish.sh`, `.github/scripts/coverage-gate.py`, `.github/scripts/bashcov_run.rb`, `.github/scripts/bashcov_lexer.rb`, `.github/scripts/bashcov_lexer_test.rb`, `.github/scripts/linux-coverage.sh`, `LICENSE`, [`.github/FUNDING.yml`](.github/FUNDING.yml), [`.github/CODEOWNERS`](.github/CODEOWNERS) and the issue templates. A member that does not carry one yet lists it under Gaps against FAMILY.md.
 - Every script that serves the pipeline lives in `.github/scripts/`, whether CI, the release or a `make` target runs it, and the repository has no other scripts folder. `make lint` checks it.
 - No member has a pull request template, a labeler or a stale-issue workflow, because only bots open pull requests. The issue templates stay, because people who use the plugins file issues.
 
@@ -297,7 +297,7 @@ The issue forms under `.github/ISSUE_TEMPLATE/` are identical in every member: a
 - A test that hides a tool runs the program through `harness_hide`, a folder of links to every program on PATH except the hidden ones. It links one PATH folder per `ln -s` call: one call per program forks thousands of times on a Homebrew Mac.
 - `bats` tests drive the real tools and the real tmux, and inject faults only through small wrappers on `PATH`. A member's test harness never defines a shell function with the name of a command another test stubs on `PATH`, or a test that stubs it unsets the function first.
 - Golden transcripts guard the terminal output. A test runs a whole flow, replaces the values that change between runs, such as paths, sizes and rates, and compares the result with `test/golden/<flow>.<OS>.txt`. `REVAMPED_TEST_RECORD=1` rewrites them from a fresh run, on macOS and in the container; the diff is read before it is committed.
-- 100 percent bashcov line coverage, gated locally and in CI, with no exclusion. `make coverage` merges the Mac and Ubuntu container runs before the gate, and each platform also reaches 100 percent of the lines it runs on its own. Code is written so bashcov can count it: every `case` branch runs a command, the condition of an `if`, `elif`, `while` or `until` stays on one line, a long `$(...)` assignment moves into its own function, a `} | {` join becomes `} | <function>`, no brace group closes on a redirect, and no loop redirects a fixed descriptor number. `.github/scripts/bashcov-run.rb`, `.github/scripts/bashcov-lexer.rb` and `.github/scripts/coverage.sh` correct bashcov's spliced trace records and its multiline string patterns.
+- 100 percent bashcov line coverage, gated locally and in CI, with no exclusion. `make coverage` merges the Mac and Ubuntu container runs before the gate, and each platform also reaches 100 percent of the lines it runs on its own. Code is written so bashcov can count it: every `case` branch runs a command, the condition of an `if`, `elif`, `while` or `until` stays on one line, a long `$(...)` assignment moves into its own function, a `} | {` join becomes `} | <function>`, no brace group closes on a redirect, and no loop redirects a fixed descriptor number. `.github/scripts/bashcov_run.rb`, `.github/scripts/bashcov_lexer.rb` and `.github/scripts/coverage.sh` correct bashcov's spliced trace records and its multiline string patterns.
 - Tests never write the member's version as a literal; they read it from `lib/core.sh`, so a release does not break them.
 - A wait loop polls from milliseconds upward, never with a fixed `sleep 1`.
 - A stand-in script a test puts on `PATH` starts with `{ set +x; } 2>/dev/null`: under bashcov on macOS it inherits the tracer's settings, the system `sh` is bash 3.2, which cannot send its trace elsewhere, and the trace would land in the stderr the test reads.
@@ -327,20 +327,21 @@ The issue forms under `.github/ISSUE_TEMPLATE/` are identical in every member: a
 - Make targets, with the same meaning in every member:
 
   | Target | Does |
-  |:-------|:-----|
+  | :------- | :----- |
   | `make help` | Lists the targets |
   | `make fmt` | Formats every script with `shfmt -i 2` |
-  | `make lint` | `shfmt -i 2 -d`, ShellCheck `-o all` with `-a` from every entry point, `mandoc -T lint`, yamllint, actionlint, ruff on the Python scripts, `ruby -wc` on the Ruby scripts, `jq` on the JSON files, gawk's static lint on the awk programs, `vhs validate` on the tapes and zizmor with the auditor persona on the workflows, all at zero findings, so the local gate catches what CI's lint job does |
+  | `make lint` | `.github/scripts/lint.sh`: `shfmt -i 2 -d`, ShellCheck `-o all` with `-a` from every entry point, `zsh -n` and `fish -n` on the completions, `mandoc -T lint`, yamllint, actionlint, ruff on the Python scripts, `ruby -wc` and rubocop on the Ruby scripts, `jq` on the JSON files, gawk's static lint on the awk programs, markdownlint-cli2 on the Markdown files, checkmake on the Makefile, `vhs validate` on the tapes and zizmor with the auditor persona on the workflows, all at zero findings, so the local gate catches what CI's lint job does |
   | `make test` | The suites under the system `sh` |
   | `make test-all` | The suites under every installed shell, both builds of bash and zsh on macOS |
   | `make test-linux` | The suites in the Ubuntu container |
   | `make coverage` | bashcov on the Mac and in the container, merged, gated at 100% |
   | `make screens` | The README screens, recorded from the real plugin with VHS, on macOS |
   | `make check` | `lint` and `test` |
+  | `make all` | The same as `make check` |
   | `make install` | The tool, man page and completions under `PREFIX` |
 
   The template also has `make new-member NAME=<name>`. CI installs shfmt v3.14.1, ruff 0.17.4 and vhs v0.12.1 from their release binaries, each checked against its SHA-256.
-- Conventional commits pushed straight to `main`; there are no pull requests from people. semantic-release cuts the version: a `feat` or `fix` commit publishes a release, stamps `<TOOL>_VERSION` in `lib/core.sh` through `.github/scripts/set-version.sh` and updates [`CHANGELOG.md`](CHANGELOG.md).
+- Conventional commits pushed straight to `main`; there are no pull requests from people. semantic-release cuts the version: a `feat` or `fix` commit publishes a release, stamps `<TOOL>_VERSION` in `lib/core.sh` through `.github/scripts/set-version.sh` and updates [`CHANGELOG.md`](CHANGELOG.md), whose version headings `.github/scripts/changelog-headings.sh` keeps at level two.
 - Before every push: `make lint`, `make test-all` on macOS, `make test-linux` and `make coverage`. CI repeats them; it does not replace them.
 - Any push to `main` is safe at any moment. Push as soon as the local gates pass, never waiting for a CI or release run. The newest green push releases every commit since the last tag.
 - `ci.yml` runs on every push to `main` and every pull request that changes anything other than Markdown, and on demand, with the jobs `plan`, `lint`, `test-linux`, `test-macos`, `coverage gate`, `security`, `scorecard` and `dispatch-release`. GitHub's free plan runs at most five macOS jobs at a time, so the macOS jobs start only after lint and every Linux job passed, a failing macOS job cancels the others, and a pull request from a bot runs only the macOS coverage job, which the `plan` job decides from the legs listed in `.github/macos-legs.json`. It has one top-level concurrency group per event and ref with `cancel-in-progress: true`. The release lives in `release.yml`, in a job group that never cancels: the last job of `ci` on `main`, `dispatch-release`, starts it with `gh workflow run` and the commit's SHA when every job passed, and without one when a job failed. A release started without a SHA runs its `recover` job, which also runs every hour and on demand: `.github/scripts/ci-state.sh` reads the state of `main`'s newest commit, and `.github/scripts/recover.sh` starts a new `ci` run when every failed job of the newest run never got a runner, up to five per commit and then fails visibly, and releases a green commit that still holds unreleased `feat`, `fix`, `perf`, `revert` or breaking commits. `step-security/harden-runner` is the first step of every job.
@@ -373,7 +374,7 @@ A member that gets better alone leaves the others behind, and the family is only
 - Everything a member binds beyond its one key defaults to unbound and is documented in its README as opt-in.
 
 | Member | Key | Action | Mnemonic |
-|:-------|:----|:-------|:---------|
+| :------- | :---- | :------- | :--------- |
 | tmux-launcher-revamped | `M-a` | app launcher menu | apps |
 | tmux-battery-revamped | `M-b` | detail popup | battery |
 | tmux-cpu-revamped | `M-c` | detail popup | cpu |
@@ -398,7 +399,7 @@ tmux-autoreload-revamped, tmux-plugin-template, tmux-scroll-revamped and tmux-se
 tmux-tiling-revamped owns every `M-` plus uppercase letter, a range stock tmux leaves empty, because a window manager with 22 actions needs one:
 
 | Key | Action | Key | Action |
-|:----|:-------|:----|:-------|
+| :---- | :------- | :---- | :------- |
 | `M-A` | autotile | `M-N` | focus forward |
 | `M-B` | balance | `M-O` | cycle layouts |
 | `M-C` | circulate | `M-P` | focus back |
@@ -414,7 +415,7 @@ tmux-tiling-revamped owns every `M-` plus uppercase letter, a range stock tmux l
 | `M-M` | promote to master | `M-Z` | redo |
 
 | Declared | Member | Keys and reason |
-|:---------|:-------|:----------------|
+| :--------- | :------- | :---------------- |
 | Overrider | tmux-pain-control-revamped | Its split, resize and pane-movement keys replace tmux's own by design |
 | Overrider | tmux-sensible-revamped | `C-n` and `C-p`, since it normalises defaults across tmux versions |
 | Root table | tmux-reorder-revamped | The status-line mouse keys, from `MouseDown1Status` to `MouseDragEnd1StatusDefault`, because dragging a window tab is its main action, and, only with its swipe option on, the right-button pane keys `MouseDown3Pane`, `MouseUp3Pane`, `MouseDrag3Pane` and `MouseDragEnd3Pane`. It wraps the stock `MouseDown1Status` and `MouseDown3Pane` and keeps their commands running |
@@ -440,7 +441,7 @@ A member whose state can need attention, such as a battery at critical charge or
 Fixing a defect in one member and stopping there is an incomplete fix. Every defect is classified before it is closed:
 
 | Class | Test | Obligation |
-|:------|:-----|:-----------|
+| :------ | :----- | :----------- |
 | Shared | The defect is in an identical file | Fix once and copy the fix into every member in the same task |
 | Systemic | The defect is in a pattern, an idiom, a platform assumption, or a convention that other members could repeat | Sweep every member, fix every affected one, in the same session |
 | Local | The defect is in this plugin's own feature code and no other member could express it | Fix here. Say why in the commit body |
@@ -472,7 +473,7 @@ Every member ends in one of three outcomes, and the third matters as much as the
 Some defects cannot reach CI at all, so a sweep that only consults the pipeline reports them as absent.
 
 | Class | Why CI misses it | Where to look |
-|:------|:-----------------|:--------------|
+| :------ | :----------------- | :-------------- |
 | A path containing a space | Runner checkout paths have no spaces. `run-shell` hands its argument to `/bin/sh`, which word-splits it, so the wrong command runs and reports 127 | A checkout under a directory with a space |
 | bash 3.2 | Ubuntu runners carry bash 5, and a macOS job resolves whatever is first on `PATH` | `/bin/bash` on macOS, run directly |
 | A blocking entry point | Nothing in CI reads the entry point's stdout and waits on it | Run the entry point under a command substitution and time it |
