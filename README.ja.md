@@ -55,7 +55,7 @@
 | fzf | 任意 | レイアウトピッカー、ペインジャンパー、スワップピッカー、プロジェクトランチャー、名前なしでのマークやプリセットの選択に使います。fzf 0.53.0以降は`--tmux`で開きます。それより古いfzfは`display-popup`の中で動きます |
 | fd | 任意 | プロジェクトの検索が速くなります。なければランチャーは`find`を使います |
 
-CIは、Ubuntu LTSのx86_64とarm64でGNUとuutilsのcoreutilsを使い、macOSのApple SiliconとIntelでシステムのツール、GNUのツール、uutilsを使ってテストを実行します。
+CIは、Ubuntu LTSのx86_64とarm64でGNUとuutilsのcoreutilsを使い、macOSのApple Siliconでシステムのツール、GNUのツール、uutilsを使ってテストを実行します。
 
 ## インストール
 

@@ -82,7 +82,7 @@ A rule the owner sets for any member is written here and applied to every member
 
 ## Platforms
 
-Every feature of every member works in full on Linux, x86-64 and arm64, and on macOS, Intel and Apple Silicon: each command, option, key, placeholder, popup and output behaves the same on both systems, and the Linux and macOS test legs both drive it. A tool that one platform lacks is never a reason to drop the feature there; the member uses another tool that exists there, names the dependency in `doctor`, or implements the missing piece itself. A feature that works on one platform only is a gap: it is listed under Gaps against FAMILY.md in that member's agent guide.
+Every feature of every member works in full on Linux, x86-64 and arm64, and on macOS, Intel and Apple Silicon: each command, option, key, placeholder, popup and output behaves the same on both systems, and the Linux and macOS test legs both drive it. CI drives macOS on Apple Silicon only: Homebrew publishes no Intel bottles, so an Intel leg would build every tool from source, and no member keeps one. A tool that one platform lacks is never a reason to drop the feature there; the member uses another tool that exists there, names the dependency in `doctor`, or implements the missing piece itself. A feature that works on one platform only is a gap: it is listed under Gaps against FAMILY.md in that member's agent guide.
 
 Windows is not a supported platform, and Homebrew on Linux is not a supported route: no member documents either, and CI tests neither.
 
@@ -123,7 +123,7 @@ The plain page has no colour, no emoji and no bracketed level tags. On a termina
 - A key runs later, where neither the command line nor the environment of `apply` exists. A setting `apply` got from either one therefore rides, as an option, on every command its bindings run that reads that setting; a setting from a tmux option is left off and read when the key runs, so changing it needs no reload.
 - `--name value` and `--name=value` both work, and `--` ends the options.
 - A yes or no setting that is asked about interactively has both forms, such as `--verify` and `--no-verify`. As a tmux option it reads `1` for yes and `0` for no.
-- The family's one shared setting is its look, under Terminal interface.
+- The family shares two settings: its look, under Terminal interface, and its breakpoints, under Status width.
 - No member reads a bare name such as `INTERVAL`, and none takes its internal variables from the environment: a member either assigns each one outright, or its entry point clears every inherited `REVAMPED_` variable before anything runs. Only the test switches, which all start with `REVAMPED_TEST_`, such as `REVAMPED_TEST_GUM`, survive the clearing.
 - No internal variable has the name of a setting's environment variable: `<TOOL>_<SETTING>` belongs to the setting alone. A global of that name, assigned when the library loads, replaces what the person exported before the settings are read, so the setting is ignored with no error.
 - No internal variable is exported. An exported variable reaches every program the member starts, its popups, its helpers and its own tool among them, where a name shaped like a setting reads as the person's setting.
@@ -148,6 +148,17 @@ The plain page has no colour, no emoji and no bracketed level tags. On a termina
 - A message is printed as one line, and the terminal wraps it at its own width. No member breaks a message into lines itself, so a narrow window, a wide one and a pipe all get the same text, and a script reads one message per line.
 - Text written ahead of time, such as the help page and the fixed lines of a summary block, keeps its lines within 80 columns.
 - A command whose result a script would read offers `--json`, which prints that result as one JSON object on stdout in place of the text form.
+
+## Status width
+
+A status line holds what every installed member places in it, so a member's placeholder adapts to the width of the client that draws it, the way a web page adapts to a phone, a tablet and a desktop.
+
+- Every status placeholder has three forms: full, medium and compact. tmux picks one per client while it draws, from `#{client_width}`, so no process runs and two clients of different widths each draw their own.
+- The breakpoints are one tmux option for the whole family, `@revamped_breakpoints`: two rising column counts, `120 200` by default. A client at least as wide as the higher one draws the full form, one at least as wide as the lower one the medium form, and a narrower one the compact form. `off` draws the full form everywhere, and any other value keeps the default.
+- A placeholder's medium and compact forms are its full form or nothing. `@<prefix>_revamped_medium` and `@<prefix>_revamped_compact` name the placeholders each tier keeps as the member's `status` command names them, separated by spaces, `all` for every one or `off` for none; set to nothing they take the member's defaults, which keep the placeholders that carry its main figure.
+- `revamped_publish_breakpoints` in `lib/publish.sh` reads the option, and `revamped_publish_placeholders` puts each placeholder's target into the status line, wrapped in the conditional only when a tier drops it; no member writes the conditional by hand. Inside a branch tmux ends the branch at a comma or a closing brace that sits outside a nested format, and runs strftime over the branch once more, so the helper escapes those and doubles every `%`.
+- Only the chosen branch's `#()` job runs.
+- A test draws every form through a real client resized across both breakpoints.
 
 ## Terminal interface
 
@@ -228,7 +239,7 @@ Every tool that can be installed in more than one version on a supported system 
 | macOS, Homebrew | Homebrew's current build of every tool macOS also ships, first on `PATH`: coreutils, findutils, gnu-sed, gawk, grep, diffutils, bash, zsh, and each member's own |
 | macOS, uutils | Homebrew's uutils-coreutils, uutils-diffutils and uutils-findutils, first on `PATH` |
 
-- tmux itself is tested at the version the current Ubuntu LTS packages and at the one Homebrew ships. The macOS Intel runner's Homebrew can hold an older tmux than the Apple Silicon runner's, so CI runs three tmux versions, and a test relies on nothing only the newest has: it reads a binding out of the whole `list-keys` table, never by asking `list-keys` for one key. A member's own dependencies are tested in every build those routes offer. A dependency that gains a new route or build gets its leg in the same change.
+- tmux itself is tested at the version the current Ubuntu LTS packages and at the one Homebrew ships. A test relies on nothing only the newer one has: it reads a binding out of the whole `list-keys` table, never by asking `list-keys` for one key. A member's own dependencies are tested in every build those routes offer. A dependency that gains a new route or build gets its leg in the same change.
 - A script uses only options all six accept. Where they differ, the code handles each one and a test covers it. A change that passes on one toolset only is not done.
 - Any tool macOS ships that Homebrew also builds in a newer version is tested in both: the macOS native toolset runs the system's copy, and the macOS Homebrew toolset runs Homebrew's. A member that starts calling such a tool adds its formula to the Homebrew group of its [`Brewfile`](Brewfile).
 - `.github/scripts/toolset.sh native`, `homebrew`, `gnu`, `uutils` or `busybox` prints the directories that put a toolset first on `PATH`; on Linux, `busybox` links BusyBox's applets other than its shells. CI uses it, and a report is reproduced by putting the reporter's toolset first: `export PATH="$(sh .github/scripts/toolset.sh gnu | paste -sd: -):$PATH"`.

@@ -55,7 +55,7 @@
 | fzf | 可选 | 用于布局选择器、窗格跳转、交换选择器、项目启动器，以及不带名称时选择标记或预设。fzf 0.53.0 及以后用 `--tmux` 打开，更旧的 fzf 在 `display-popup` 中运行 |
 | fd | 可选 | 加快项目搜索。没有时启动器使用 `find` |
 
-CI 在 Ubuntu LTS 的 x86_64 和 arm64 上使用 GNU 和 uutils coreutils 运行测试，在 macOS 的 Apple Silicon 和 Intel 上使用系统工具、GNU 工具和 uutils 运行测试。
+CI 在 Ubuntu LTS 的 x86_64 和 arm64 上使用 GNU 和 uutils coreutils 运行测试，在 macOS 的 Apple Silicon 上使用系统工具、GNU 工具和 uutils 运行测试。
 
 ## 安装
 

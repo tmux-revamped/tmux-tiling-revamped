@@ -55,7 +55,7 @@ Beyond layouts it has pane operations such as promote, rotate, flip, circulate a
 | fzf | optional | Layout picker, pane jumper, swap picker, project launcher, and picking a mark or preset without a name. fzf 0.53.0 or later opens with `--tmux`. An older fzf runs inside `display-popup` |
 | fd | optional | Faster project search. Without it the launcher uses `find` |
 
-CI runs the test suite on Ubuntu LTS for x86_64 and arm64 with GNU and uutils coreutils, and on macOS for Apple Silicon and Intel with the system tools, GNU tools and uutils.
+CI runs the test suite on Ubuntu LTS for x86_64 and arm64 with GNU and uutils coreutils, and on macOS for Apple Silicon with the system tools, GNU tools and uutils.
 
 ## Installation
 

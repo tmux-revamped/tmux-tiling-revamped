@@ -55,7 +55,7 @@
 | fzf | 可選 | 用於版面選擇器、窗格跳轉、交換選擇器、項目啟動器，以及不附名稱時選擇標記或預設組合。fzf 0.53.0 或以後以 `--tmux` 開啟，較舊的 fzf 在 `display-popup` 中執行 |
 | fd | 可選 | 加快項目搜尋。沒有時啟動器使用 `find` |
 
-CI 在 Ubuntu LTS 的 x86_64 和 arm64 上使用 GNU 和 uutils coreutils 執行測試，在 macOS 的 Apple Silicon 和 Intel 上使用系統工具、GNU 工具和 uutils 執行測試。
+CI 在 Ubuntu LTS 的 x86_64 和 arm64 上使用 GNU 和 uutils coreutils 執行測試，在 macOS 的 Apple Silicon 上使用系統工具、GNU 工具和 uutils 執行測試。
 
 ## 安裝
 
