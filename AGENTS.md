@@ -56,7 +56,7 @@ As of 2026-11-17:
 - The README sections are not the family's order of Quick start, Usage, topic sections, Portability, Development and License.
 - Coverage is kcov with a 95 percent floor on Linux, not bashcov at 100 percent merged from macOS and Linux.
 - CI tests GNU, BSD and uutils tools in `tests.yml`, but not the six toolsets through `.github/scripts/toolset.sh`, and no shell matrix under `sh`, `dash`, `bash` and `zsh`.
-- No golden transcripts, `call.sh`, `run-matrix.sh` or `linux-container.sh`.
+- No golden transcripts, `lib_call`, `run-matrix.sh` or `linux-container.sh`, and its own helpers live in `test/helpers_local.bash` and `test/tmux_helpers_local.bash`, which its shared files source when present, not in `test/tiling_helpers.bash` sourced by its own suites.
 - [`release.yml`](.github/workflows/release.yml) follows `Tests` and has no `recover` job, and [`.releaserc.json`](.releaserc.json) and `set-version.sh` name `src/lib/utils/constants.sh`, so the three differ from the family's copies; there is no `ci-state.sh`, `recover.sh`, `bot-merge.yml` or Renovate.
 - CI is `tests.yml` and `security.yml`, not `ci.yml`, and no job starts with `step-security/harden-runner`.
 - No `.yamllint.yml` or shfmt; the Makefile has `help`, `test`, `test-unit`, `coverage`, `lint` and `clean`, not the family's targets.
