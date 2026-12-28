@@ -5,9 +5,11 @@ on:
     branches: [main, master]
   pull_request:
     branches: [main, master]
+  schedule:
+    - cron: "17 6 * * 1"
 
 concurrency:
-  group: tests-${{ github.ref }}
+  group: tests-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -15,6 +17,7 @@ permissions:
 
 jobs:
   resolve-ubuntu-lts:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     outputs:
@@ -89,7 +92,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [macos-26]
-        profile: [system, gnu, uutils]
+        profile: ${{ fromJSON(github.event_name == 'schedule' && '["uutils"]' || '["system", "gnu"]') }}
     runs-on: ${{ matrix.os }}
     env:
       PROFILE: ${{ matrix.profile }}
@@ -156,6 +159,7 @@ jobs:
         run: make test
 
   lint:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -224,6 +228,7 @@ jobs:
           exit $fail
 
   coverage:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
