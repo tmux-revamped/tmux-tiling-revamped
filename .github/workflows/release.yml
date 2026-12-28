@@ -1,42 +1,77 @@
 ---
 name: release
 
-on:
-  workflow_run:  # zizmor: ignore[dangerous-triggers]
-    workflows: [Tests]
-    types: [completed]
-    branches: [main]
+"on":
+  schedule:
+    - cron: "41 * * * *"
   workflow_dispatch:
+    inputs:
+      sha:
+        description: >-
+          The commit of main that ci passed, which is released; empty to
+          recover main instead
+        required: false
+        default: ""
 
 permissions:
   contents: read
 
 jobs:
+  recover:
+    name: recover main
+    if: inputs.sha == ''
+    runs-on: ubuntu-26.04
+    timeout-minutes: 355
+    concurrency:
+      group: recover-${{ github.repository }}
+      cancel-in-progress: false
+    permissions:
+      actions: write  # restarts ci when its jobs got no runner
+      contents: read
+    outputs:
+      sha: ${{ steps.state.outputs.sha }}
+    steps:
+      - uses:
+          step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Restart ci when no job got a runner, and release a green main
+        id: state
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sh .github/scripts/recover.sh "${GITHUB_REPOSITORY}"
+
   release:
     name: release
+    needs: [recover]
     if: >-
-      github.event_name == 'workflow_dispatch'
-      || (github.event.workflow_run.conclusion == 'success'
-      && github.event.workflow_run.event == 'push')
+      !cancelled()
+      && (inputs.sha != '' || needs.recover.outputs.sha != '')
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     concurrency:
       group: release-${{ github.repository }}
       cancel-in-progress: false
     permissions:
-      contents: write
-      issues: write
-      pull-requests: write
+      contents: write  # pushes the release commit, tag and notes
+      issues: write  # comments on the issues a release fixes
+      pull-requests: write  # comments on the pull requests a release ships
     steps:
-      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c  # v2.24.1
+      - uses:
+          step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c
         with:
           egress-policy: audit
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.event.workflow_run.head_sha || 'main' }}
+          ref: ${{ inputs.sha || needs.recover.outputs.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: lts/*
       - name: Install release tooling

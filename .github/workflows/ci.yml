@@ -1,0 +1,367 @@
+---
+name: ci
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+    paths-ignore: ['**.md']
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  HOMEBREW_NO_AUTO_UPDATE: "1"
+  HOMEBREW_NO_INSTALL_CLEANUP: "1"
+
+jobs:
+  plan:
+    name: choose the macOS legs
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    outputs:
+      macos: ${{ steps.choose.outputs.macos }}
+    steps:
+      - uses:
+          step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Run two macOS legs per change and the others weekly
+        id: choose
+        env:
+          EVENT: ${{ github.event_name }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          set -euo pipefail
+          case "${EVENT}:${AUTHOR}" in
+          schedule:*) wanted='.push | not' ;;
+          'pull_request:dependabot[bot]' | 'pull_request:renovate[bot]')
+            wanted='.bot'
+            ;;
+          *) wanted='.push' ;;
+          esac
+          legs="$(jq -c "[.[] | select(${wanted})]" .github/macos-legs.json)"
+          echo "macos=${legs}" >> "${GITHUB_OUTPUT}"
+
+  lint:
+    name: lint and format
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses:
+          step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install shfmt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUM: 76e77641faa025814b77f153b29796b8e6fa2fca03e0c76a691608b86c7ea7bf
+        run: |
+          set -euo pipefail
+          gh release download v3.14.1 --repo mvdan/sh \
+            --pattern 'shfmt_v3.14.1_linux_amd64' --output shfmt
+          echo "${SUM}  shfmt" | sha256sum -c -
+          sudo install -m 755 shfmt /usr/local/bin/shfmt
+      - name: Install ShellCheck
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUM: 28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754
+        run: |
+          set -euo pipefail
+          gh release download v0.12.0 --repo koalaman/shellcheck \
+            --pattern 'shellcheck-v0.12.0.linux.x86_64.tar.xz' \
+            --output shellcheck.tar.xz
+          echo "${SUM}  shellcheck.tar.xz" | sha256sum -c -
+          tar -xJf shellcheck.tar.xz --strip-components=1 \
+            --wildcards '*/shellcheck'
+          sudo install -m 755 shellcheck /usr/local/bin/shellcheck
+      - name: Install actionlint
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUM: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          set -euo pipefail
+          gh release download v1.7.12 --repo rhysd/actionlint \
+            --pattern 'actionlint_1.7.12_linux_amd64.tar.gz' \
+            --output actionlint.tar.gz
+          echo "${SUM}  actionlint.tar.gz" | sha256sum -c -
+          tar -xzf actionlint.tar.gz actionlint
+          sudo install -m 755 actionlint /usr/local/bin/actionlint
+      - name: Install checkmake
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUM: e2effb876913f3ee2caef0ba35f6202c5e8a3cd55a077d8d2b9ce2034257b6af
+        run: |
+          set -euo pipefail
+          gh release download v0.3.2 --repo checkmake/checkmake \
+            --pattern 'checkmake-v0.3.2.linux.amd64' --output checkmake
+          echo "${SUM}  checkmake" | sha256sum -c -
+          sudo install -m 755 checkmake /usr/local/bin/checkmake
+      - name: Install yamllint and jq
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq yamllint jq
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: lts/*
+      - name: Install markdownlint-cli2
+        run: |
+          set -euo pipefail
+          corepack enable
+          pnpm install --frozen-lockfile
+          echo "${PWD}/node_modules/.bin" >> "${GITHUB_PATH}"
+      - name: Lint at zero findings
+        run: make lint
+
+  test-linux:
+    name: test (${{ matrix.os }}, ${{ matrix.toolset }})
+    needs: [plan]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-26.04, toolset: native}
+          - {os: ubuntu-26.04, toolset: gnu}
+          - {os: ubuntu-26.04, toolset: uutils}
+          - {os: ubuntu-26.04, toolset: busybox}
+          - {os: ubuntu-26.04-arm, toolset: native}
+          - {os: ubuntu-26.04-arm, toolset: gnu}
+    steps:
+      - uses:
+          step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install shells and tools
+        env:
+          TOOLSET: ${{ matrix.toolset }}
+        run: |
+          set -euo pipefail
+          extra=()
+          case "${TOOLSET}" in
+          gnu) extra=(gnu-coreutils gawk) ;;
+          uutils) extra=(rust-coreutils) ;;
+          busybox) extra=(busybox) ;;
+          *) ;;
+          esac
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bats zsh tmux fzf "${extra[@]}"
+      - name: Build the ${{ matrix.toolset }} toolset
+        env:
+          TOOLSET: ${{ matrix.toolset }}
+        run: >-
+          sh .github/scripts/toolset.sh "${TOOLSET}" "${RUNNER_TEMP}/toolset"
+          > "${RUNNER_TEMP}/toolset-path"
+      - name: Run the suites
+        env:
+          LOGIN: /usr/bin/zsh
+          SUITE_BASH: /usr/bin/bash
+        run: |
+          set -eu
+          marker="$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
+          dirs="$(paste -s -d : "${RUNNER_TEMP}/toolset-path")"
+          PATH="${dirs:+${dirs}:}${PATH}"
+          SHELL="${LOGIN}"
+          export PATH SHELL
+          found="$(command -v bash)"
+          if [ "${found}" != "${SUITE_BASH}" ]; then
+            echo "::error::the suites would run under ${found}"
+            exit 1
+          fi
+          echo "::stop-commands::${marker}"
+          make test
+          echo "::${marker}::"
+
+  test-macos:
+    name: test (${{ matrix.os }}, ${{ matrix.bash }}, ${{ matrix.toolset }})
+    needs: [plan, lint, test-linux]
+    if: >-
+      !cancelled()
+      && needs.plan.result == 'success'
+      && (github.event_name == 'schedule'
+      || (needs.lint.result == 'success'
+      && needs.test-linux.result == 'success'))
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: ${{ github.event_name != 'schedule' }}
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.macos) }}
+    steps:
+      - uses:
+          step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install the tools in the Brewfile
+        env:
+          HOMEBREW_REVAMPED_TOOLSET: ${{ matrix.toolset }}
+        run: brew bundle --file Brewfile
+      - name: Build the ${{ matrix.toolset }} toolset
+        env:
+          TOOLSET: ${{ matrix.toolset }}
+        run: >-
+          sh .github/scripts/toolset.sh "${TOOLSET}" "${RUNNER_TEMP}/toolset"
+          > "${RUNNER_TEMP}/toolset-path"
+      - name: Run the suites
+        env:
+          LOGIN: ${{ matrix.login }}
+          SUITE_BASH: ${{ matrix.bash }}
+        run: |
+          set -eu
+          marker="$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
+          dirs="$(paste -s -d : "${RUNNER_TEMP}/toolset-path")"
+          PATH="${dirs:+${dirs}:}${PATH}"
+          SHELL="${LOGIN}"
+          export PATH SHELL
+          found="$(command -v bash)"
+          if [ "${found}" != "${SUITE_BASH}" ]; then
+            echo "::error::the suites would run under ${found}"
+            exit 1
+          fi
+          echo "::stop-commands::${marker}"
+          make test
+          echo "::${marker}::"
+
+  coverage:
+    name: coverage gate
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    steps:
+      - uses:
+          step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install the suite tools and what kcov builds with
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bats tmux fzf jq cmake g++ python3 \
+            binutils-dev libcurl4-openssl-dev libdw-dev libiberty-dev \
+            libssl-dev zlib1g-dev
+      - name: Build kcov
+        env:
+          KCOV_COMMIT: be7ab35ce166b78ac6ba4477b16fdd1b7c70a9c3
+        run: |
+          set -euo pipefail
+          src="${RUNNER_TEMP}/kcov"
+          git init -q "${src}"
+          git -C "${src}" fetch -q --depth 1 \
+            https://github.com/SimonKagstrom/kcov.git "${KCOV_COMMIT}"
+          git -C "${src}" checkout -q FETCH_HEAD
+          cmake -S "${src}" -B "${src}/build" -DCMAKE_BUILD_TYPE=Release
+          jobs="$(nproc)"
+          cmake --build "${src}/build" -j "${jobs}"
+          sudo cmake --install "${src}/build"
+      - name: Enforce 95% line coverage
+        run: make coverage
+
+  security:
+    name: security
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses:
+          step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Audit the workflows
+        uses:
+          docker://ghcr.io/zizmorcore/zizmor:1.30.1@sha256:a2eb396d886c053073405c7a980f2139ba2248ec172243cfa3841e57196e8101
+        with:
+          args: --offline --persona=auditor --format=plain .github/workflows
+
+  scorecard:
+    name: openssf scorecard
+    if: >-
+      github.event_name == 'schedule'
+      || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      security-events: write  # uploads the Scorecard result
+      id-token: write  # publishes the Scorecard result
+      contents: read
+    steps:
+      - uses:
+          step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Run the OpenSSF Scorecard
+        uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5
+        with:
+          results_file: scorecard.sarif
+          results_format: sarif
+      - name: Upload the result
+        uses:
+          github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea
+        with:
+          sarif_file: scorecard.sarif
+
+  dispatch-release:
+    name: hand main to the release workflow
+    needs: [lint, test-linux, test-macos, coverage, security]
+    if: >-
+      !cancelled()
+      && github.ref == 'refs/heads/main'
+      && (github.event_name == 'push'
+      || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      actions: write  # starts the release workflow
+      contents: read
+    steps:
+      - uses:
+          step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c
+        with:
+          egress-policy: audit
+      - name: Release a green main, or recover a failed one
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          set -euo pipefail
+          green=true
+          for result in ${RESULTS}; do
+            [ "${result}" = success ] || green=false
+          done
+          if [ "${green}" = true ]; then
+            gh workflow run release.yml --repo "${REPO}" --ref main \
+              -f sha="${SHA}"
+          else
+            gh workflow run release.yml --repo "${REPO}" --ref main
+          fi

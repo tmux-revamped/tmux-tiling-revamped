@@ -7,7 +7,7 @@ Guidance for anyone, human or agent, changing tmux-tiling-revamped. What it is a
 ## Layout
 
 | Path | Holds |
-|:-----|:------|
+| :----- | :------ |
 | [`tmux-tiling-revamped.tmux`](tmux-tiling-revamped.tmux) | The entry point TPM runs |
 | [`src/tiling.sh`](src/tiling.sh) | The script the entry point and the keys call |
 | [`src/lib/features/`](src/lib/features) | This member's modules |
@@ -41,24 +41,22 @@ Guidance for anyone, human or agent, changing tmux-tiling-revamped. What it is a
 ## Release
 
 - `TILING_REVAMPED_VERSION` in [`src/lib/utils/constants.sh`](src/lib/utils/constants.sh) holds the version. Nobody edits it by hand.
-- After a green `Tests` run on `main`, [`release.yml`](.github/workflows/release.yml) runs semantic-release from [`.releaserc.json`](.releaserc.json): a `feat` or `fix` since the last tag publishes a release, [`set-version.sh`](.github/scripts/set-version.sh) stamps the constant, and the notes go into [`CHANGELOG.md`](CHANGELOG.md).
+- A green [`ci.yml`](.github/workflows/ci.yml) run on `main` starts [`release.yml`](.github/workflows/release.yml), which runs semantic-release from [`.releaserc.json`](.releaserc.json): a `feat` or `fix` since the last tag publishes a release, [`set-version.sh`](.github/scripts/set-version.sh) stamps the constant, and the notes go into [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Gaps against FAMILY.md
 
-As of 2026-11-17:
+As of 2026-12-28:
 
-- The Linux jobs of CI install no `fzf`, and five tests in [`test/integration/keys.bats`](test/integration/keys.bats) and [`test/integration.bats`](test/integration.bats) skip without it, so on Linux the mark picker is tested only on a machine that has fzf.
 - Every script is bash, under `#!/usr/bin/env bash`, not POSIX `sh`, so it is untested under `dash`, `zsh` and BusyBox `sh`.
 - The code lives in [`src/`](src) and [`src/lib/`](src/lib); there is no `bin/tmux-tiling-revamped`, `lib/state.sh` or `lib/core.sh`.
 - No `tmux-tiling-revamped` command with `help`, `version` and `doctor` in the family's form, no man page, no completions and no `manifest.json`.
 - No gum interface: no `lib/ui.sh`, `lib/table.awk`, themes or `test/bin/gum`.
 - No `screens/`: no VHS recording of each feature, no on-screen caption of the keys each recording presses, and no recordings in the README.
 - The README sections are not the family's order of Quick start, Usage, topic sections, Portability, Development and License.
-- Coverage is kcov with a 95 percent floor on Linux, not bashcov at 100 percent merged from macOS and Linux.
-- CI tests GNU, BSD and uutils tools in `tests.yml`, but not the six toolsets through `.github/scripts/toolset.sh`, and no shell matrix under `sh`, `dash`, `bash` and `zsh`.
-- No golden transcripts, `lib_call`, `run-matrix.sh` or `linux-container.sh`, and its own helpers live in `test/helpers_local.bash` and `test/tmux_helpers_local.bash`, which its shared files source when present, not in `test/tiling_helpers.bash` sourced by its own suites.
-- [`release.yml`](.github/workflows/release.yml) follows `Tests` and has no `recover` job, and [`.releaserc.json`](.releaserc.json) and `set-version.sh` name `src/lib/utils/constants.sh`, so the three differ from the family's copies; there is no `ci-state.sh`, `recover.sh`, `bot-merge.yml` or Renovate.
-- CI is `tests.yml` and `security.yml`, not `ci.yml`, and no job starts with `step-security/harden-runner`.
-- No `.yamllint.yml` or shfmt; the Makefile has `help`, `test`, `test-unit`, `coverage`, `lint` and `clean`, not the family's targets.
+- Coverage is kcov with a 95 percent floor on Linux, not bashcov at 100 percent merged from macOS and Linux, so [`ci.yml`](.github/workflows/ci.yml) has a `coverage` job of its own, [`coverage.sh`](.github/scripts/coverage.sh) differs, and [`macos-legs.json`](.github/macos-legs.json) marks the leg bot pull requests run with `bot` instead of `coverage`.
+- CI runs every toolset of [`toolset.sh`](.github/scripts/toolset.sh), but only under bash: no shell matrix under `sh`, `dash` and `zsh`, and three macOS legs instead of six.
+- No golden transcripts, `lib_call` or `run-matrix.sh`, and its own helpers live in `test/helpers_local.bash` and `test/tmux_helpers_local.bash`, which its shared files source when present, not in `test/tiling_helpers.bash` sourced by its own suites.
+- [`.releaserc.json`](.releaserc.json) and [`set-version.sh`](.github/scripts/set-version.sh) name `src/lib/utils/constants.sh`, so the two differ from the family's copies.
+- [`lint.sh`](.github/scripts/lint.sh) runs shfmt and ShellCheck `-o all` on the pipeline scripts and their suites only; the plugin and its tests get ShellCheck at warning level, and [`plugin-checks.sh`](.github/scripts/plugin-checks.sh) holds the checks only this plugin needs. The Makefile has no `fmt`, `test-all`, `screens` or `install` target.
 - It needs bash 4 for associative arrays, so on the macOS `/bin/bash` 3.2 it shows a message and binds nothing.
 - `get_tmux_option` keeps a tmux option set to nothing as an empty value, where FAMILY.md has it mean the default; the ticker's own reader already takes the default.

@@ -1,0 +1,26 @@
+[
+  {
+    "os": "macos-26",
+    "bash": "/bin/bash",
+    "login": "/bin/zsh",
+    "toolset": "native",
+    "bot": false,
+    "push": true
+  },
+  {
+    "os": "macos-26",
+    "bash": "/opt/homebrew/bin/bash",
+    "login": "/opt/homebrew/bin/zsh",
+    "toolset": "homebrew",
+    "bot": true,
+    "push": true
+  },
+  {
+    "os": "macos-26",
+    "bash": "/opt/homebrew/bin/bash",
+    "login": "/opt/homebrew/bin/zsh",
+    "toolset": "uutils",
+    "bot": false,
+    "push": false
+  }
+]

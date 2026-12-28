@@ -1,3 +1,4 @@
+---
 name: Question
 description: Ask a usage question
 labels: ["question"]
@@ -5,7 +6,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Before asking, please check this plugin's README and its existing issues.
+        Before asking, please check this plugin's README and its existing
+        issues.
 
   - type: textarea
     id: question
@@ -24,6 +26,7 @@ body:
     attributes:
       label: doctor output
       description: >-
-        The whole output of the plugin's doctor command, such as `cpu-revamped doctor`.
-        On a release without the command, paste the output of `tmux -V` and `uname -sm` instead.
+        The whole output of the plugin's doctor command, such as `cpu-revamped
+        doctor`. On a release without the command, paste the output of `tmux -V`
+        and `uname -sm` instead.
       render: text

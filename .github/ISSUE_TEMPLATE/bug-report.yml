@@ -1,3 +1,4 @@
+---
 name: Bug Report
 description: Report a bug in this plugin
 labels: ["bug"]
@@ -5,17 +6,19 @@ body:
   - type: markdown
     attributes:
       value: |
-        Run the plugin's `doctor` and `version` commands in the shell where the bug happens
-        and paste their whole output below. `doctor` lists tmux, gum and every tool the plugin
-        uses, each with its path and version, so the report says which tools ran.
+        Run the plugin's `doctor` and `version` commands in the shell where the
+        bug happens and paste their whole output below. `doctor` lists tmux, gum
+        and every tool the plugin uses, each with its path and version, so the
+        report says which tools ran.
 
   - type: textarea
     id: doctor
     attributes:
       label: doctor output
       description: >-
-        The whole output of the plugin's doctor command, such as `cpu-revamped doctor`.
-        On a release without the command, paste the output of `tmux -V` and `uname -sm` instead.
+        The whole output of the plugin's doctor command, such as `cpu-revamped
+        doctor`. On a release without the command, paste the output of `tmux -V`
+        and `uname -sm` instead.
       render: text
     validations:
       required: true
@@ -25,8 +28,9 @@ body:
     attributes:
       label: version output
       description: >-
-        The whole output of the plugin's version command, such as `cpu-revamped version`.
-        On a release without the command, paste the plugin's tag or commit instead.
+        The whole output of the plugin's version command, such as `cpu-revamped
+        version`. On a release without the command, paste the plugin's tag or
+        commit instead.
       render: text
     validations:
       required: true

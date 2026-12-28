@@ -1,3 +1,4 @@
+---
 name: Documentation Issue
 description: Report an error or gap in documentation
 labels: ["documentation"]
@@ -6,7 +7,8 @@ body:
     id: section
     attributes:
       label: Section affected
-      description: Which part of the README, the help page or the man page is wrong?
+      description: >-
+        Which part of the README, the help page or the man page is wrong?
       placeholder: "README > Usage"
     validations:
       required: true

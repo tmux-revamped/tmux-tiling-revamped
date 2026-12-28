@@ -1,3 +1,4 @@
+---
 name: Feature Request
 description: Suggest a new feature or improvement
 labels: ["enhancement"]
@@ -14,7 +15,8 @@ body:
     id: solution
     attributes:
       label: Proposed solution
-      description: How should this work? Include keybindings, options, or behavior.
+      description: >-
+        How should this work? Include keybindings, options, or behavior.
     validations:
       required: true
 
@@ -22,4 +24,5 @@ body:
     id: alternatives
     attributes:
       label: Alternatives considered
-      description: Other approaches you thought about and why they are less ideal.
+      description: >-
+        Other approaches you thought about and why they are less ideal.

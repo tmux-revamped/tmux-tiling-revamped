@@ -1,14 +1,12 @@
-<div align="center">
+<h1 align="center">tmux-tiling-revamped</h1>
 
-# tmux-tiling-revamped
+<div align="center">
 
 <strong>tmuxのタイル型ウィンドウ管理です。BSPのdwindleとspiralを含む8つのレイアウトと、レイアウトの取り消しがあります。</strong>
 
 [English](README.md) &nbsp;|&nbsp; 日本語 &nbsp;|&nbsp; [简体中文](README.zh-Hans.md) &nbsp;|&nbsp; [繁體中文（香港）](README.zh-HK.md)
 
-[![family](https://img.shields.io/github/actions/workflow/status/tmux-revamped/tmux-tiling-revamped/family.yml?branch=main&style=flat-square&label=family)](https://github.com/tmux-revamped/tmux-tiling-revamped/actions/workflows/family.yml)
-[![tests](https://img.shields.io/github/actions/workflow/status/tmux-revamped/tmux-tiling-revamped/tests.yml?branch=main&style=flat-square&label=tests)](https://github.com/tmux-revamped/tmux-tiling-revamped/actions/workflows/tests.yml)
-[![tiling checks](https://img.shields.io/github/actions/workflow/status/tmux-revamped/tmux-tiling-revamped/tiling-checks.yml?branch=main&style=flat-square&label=tiling%20checks)](https://github.com/tmux-revamped/tmux-tiling-revamped/actions/workflows/tiling-checks.yml)
+[![ci](https://img.shields.io/github/actions/workflow/status/tmux-revamped/tmux-tiling-revamped/ci.yml?branch=main&style=flat-square&label=ci)](https://github.com/tmux-revamped/tmux-tiling-revamped/actions/workflows/ci.yml)
 [![release](https://img.shields.io/github/v/release/tmux-revamped/tmux-tiling-revamped?style=flat-square&label=release)](https://github.com/tmux-revamped/tmux-tiling-revamped/releases/latest)
 [![openssf scorecard](https://img.shields.io/ossf-scorecard/github.com/tmux-revamped/tmux-tiling-revamped?style=flat-square&label=openssf%20scorecard)](https://scorecard.dev/viewer/?uri=github.com/tmux-revamped/tmux-tiling-revamped)
 [![license](https://img.shields.io/github/license/tmux-revamped/tmux-tiling-revamped?style=flat-square&label=license)](LICENSE)
@@ -34,7 +32,7 @@
 このプラグインはウィンドウ内のペインをレイアウトに沿って並べ、ペインの追加、終了、サイズ変更の後もそのレイアウトを保ちます。BSPのレイアウトは、tmuxのレイアウト文字列をbashで計算し、1回の`select-layout`呼び出しで適用します。
 
 | レイアウト | 配置 |
-|:-------|:------------|
+| :------- | :------------ |
 | `dwindle` | 二分空間分割。新しいペインは残りの領域の半分を取り、角に向かって分割していきます |
 | `spiral` | 同じ分割で、深さごとにペインの順序を逆にします |
 | `grid` | tmuxの均等な`tiled`レイアウト |
@@ -49,7 +47,7 @@
 ## 動作要件
 
 | ツール | バージョン | 備考 |
-|:-----|:--------|:------|
+| :----- | :-------- | :------ |
 | tmux | 3.2以降 | 古いtmuxでは読み込み時にメッセージを出し、何も割り当てません |
 | bash | 4.0以降 | エントリーポイントが連想配列を使います。macOSの`/bin/bash` 3.2ではメッセージを出して何も割り当てないので、`brew install bash`で新しいbashを入れてください |
 | fzf | 任意 | レイアウトピッカー、ペインジャンパー、スワップピッカー、プロジェクトランチャー、名前なしでのマークやプリセットの選択に使います。fzf 0.53.0以降は`--tmux`で開きます。それより古いfzfは`display-popup`の中で動きます |
@@ -89,7 +87,7 @@ run-shell ~/.tmux/plugins/tmux-tiling-revamped/tmux-tiling-revamped.tmux
 ```
 
 | 分類 | コマンド |
-|:------|:---------|
+| :------ | :--------- |
 | レイアウト | `layout dwindle [flags]`、`layout spiral [flags]`、`layout grid`、`layout main-center`、`layout main-vertical`、`layout main-horizontal`、`layout monocle`、`layout deck` |
 | 操作 | `balance`、`equalize`、`rotate [90,180,270]`、`flip [h,v]`、`promote`、`circulate [next,prev]`、`autosplit`、`focus-resize`、`resize-master [grow,shrink]`、`sync`、`swap [U,D,L,R]`、`swap-pick`、`swap-biggest`、`pick`、`cycle [next,prev]`、`undo`、`redo`、`smart-borders`、`pane-jump` |
 | 機能 | `mark <name>`、`unmark [name]`、`jump [name]`、`scratchpad [name] [command]`、`preset save <name>`、`preset apply [name]`、`workspace <N>`、`move-to-workspace <N>`、`back-and-forth`、`project`、`focus-back`、`focus-forward` |
@@ -101,7 +99,7 @@ run-shell ~/.tmux/plugins/tmux-tiling-revamped/tmux-tiling-revamped.tmux
 `dwindle`と`spiral`は4文字のフラグ文字列を受け取り、組み合わせは全部で16通りです。既定は`brvc`です。
 
 | 位置 | 値 | 意味 |
-|:---------|:-------|:--------|
+| :--------- | :------- | :-------- |
 | 1 | `t`、`b` | 上か下に向かって分割 |
 | 2 | `l`、`r` | 左か右に向かって分割 |
 | 3 | `h`、`v` | 最初の分割が水平か垂直か |
@@ -143,7 +141,7 @@ set -g @tiling_revamped_workspaces '1'
 ## 設定
 
 | オプション | 既定値 | 意味 |
-|:-------|:--------|:--------|
+| :------- | :-------- | :-------- |
 | `@tiling_revamped_auto_apply` | `1` | ペインの追加、削除、サイズ変更でレイアウトを適用し直す |
 | `@tiling_revamped_enabled` | 空 | ウィンドウのオプション。`1`ならそのウィンドウで適用し直し、それ以外の値なら適用しない |
 | `@tiling_revamped_dynamic_layout` | 空 | 空白区切りの`count:layout`の組 |
@@ -185,7 +183,7 @@ set -g @tiling_revamped_workspaces '1'
 これらのオプションはプラグインが管理します。設定しないでください。ただしプリセットは、同じ形式で手で書いてもかまいません。
 
 | オプション | スコープ | 保持する内容 |
-|:-------|:------|:------|
+| :------- | :------ | :------ |
 | `@tiling_revamped_layout` | window | 現在のレイアウト名 |
 | `@tiling_revamped_orientation` | window | BSPのフラグ |
 | `@tiling_revamped_layout_history` | window | 取り消しのスタック、最大10件 |
@@ -209,7 +207,7 @@ set -g @tiling_revamped_workspaces '1'
 既定のキーはすべて、`prefix`の後に`M-`と英大文字を押すものです。この範囲はtmux標準では割り当てがなく、tmux-revampedファミリーがこのプラグインのために確保しています。各キーには`@tiling_revamped_key_<action>`のオプションがあり、空文字列にすると割り当てを外せます。
 
 | キー | 動作 | オプション |
-|:----|:-------|:-------|
+| :---- | :------- | :------- |
 | `M-A` | 長い方の軸に沿って分割 | `@tiling_revamped_key_autotile` |
 | `M-B` | レイアウト内でペインを均す | `@tiling_revamped_key_balance` |
 | `M-C` | ペインを循環 | `@tiling_revamped_key_circulate` |
@@ -279,10 +277,11 @@ BSPのレイアウトは3つの手順で適用します。
 ## 開発
 
 | コマンド | 実行するもの |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make test` | batsのテストスイート、単体と結合 |
 | `make test-unit` | [`test/lib`](test/lib)配下の単体テスト |
-| `make lint` | すべてのシェルファイルに対するwarningレベルのshellcheck |
+| `make test-linux` | Ubuntuコンテナ内でのbatsテストスイート |
+| `make lint` | ShellCheck、プラグイン固有の検査、yamllint、actionlint、jq、markdownlint、checkmake、zizmorを指摘ゼロで実行。zizmorはDockerで動作 |
 | `make coverage` | 下限95パーセントのkcovによる行カバレッジ、Linuxのみ |
 
 macOS では、`brew bundle` を実行すると、これらのターゲットが使うツールがすべて [`Brewfile`](Brewfile) からインストールされます。
@@ -302,7 +301,7 @@ macOS では、`brew bundle` を実行すると、これらのターゲットが
 あるメンバーで見つかった不具合は、修正完了とする前に全メンバーで同じ不具合を探します。
 
 | メンバー | 機能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | tmuxの設定を編集して保存するだけで、キーもコマンドも使わずに自動で再読み込みされます |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | tmuxのステータスバーに電池の状態を表示し、ステータスの描画を一切止めません |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 接続中のすべてのBluetooth機器とその電池残量をtmuxのステータスバーに表示し、描画を止めません |

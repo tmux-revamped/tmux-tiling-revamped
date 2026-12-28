@@ -1,14 +1,12 @@
-<div align="center">
+<h1 align="center">tmux-tiling-revamped</h1>
 
-# tmux-tiling-revamped
+<div align="center">
 
 <strong>tmux 的平铺窗口管理：八种布局，包括 BSP dwindle 和 spiral，并支持撤销布局。</strong>
 
 [English](README.md) &nbsp;|&nbsp; [日本語](README.ja.md) &nbsp;|&nbsp; 简体中文 &nbsp;|&nbsp; [繁體中文（香港）](README.zh-HK.md)
 
-[![family](https://img.shields.io/github/actions/workflow/status/tmux-revamped/tmux-tiling-revamped/family.yml?branch=main&style=flat-square&label=family)](https://github.com/tmux-revamped/tmux-tiling-revamped/actions/workflows/family.yml)
-[![tests](https://img.shields.io/github/actions/workflow/status/tmux-revamped/tmux-tiling-revamped/tests.yml?branch=main&style=flat-square&label=tests)](https://github.com/tmux-revamped/tmux-tiling-revamped/actions/workflows/tests.yml)
-[![tiling checks](https://img.shields.io/github/actions/workflow/status/tmux-revamped/tmux-tiling-revamped/tiling-checks.yml?branch=main&style=flat-square&label=tiling%20checks)](https://github.com/tmux-revamped/tmux-tiling-revamped/actions/workflows/tiling-checks.yml)
+[![ci](https://img.shields.io/github/actions/workflow/status/tmux-revamped/tmux-tiling-revamped/ci.yml?branch=main&style=flat-square&label=ci)](https://github.com/tmux-revamped/tmux-tiling-revamped/actions/workflows/ci.yml)
 [![release](https://img.shields.io/github/v/release/tmux-revamped/tmux-tiling-revamped?style=flat-square&label=release)](https://github.com/tmux-revamped/tmux-tiling-revamped/releases/latest)
 [![openssf scorecard](https://img.shields.io/ossf-scorecard/github.com/tmux-revamped/tmux-tiling-revamped?style=flat-square&label=openssf%20scorecard)](https://scorecard.dev/viewer/?uri=github.com/tmux-revamped/tmux-tiling-revamped)
 [![license](https://img.shields.io/github/license/tmux-revamped/tmux-tiling-revamped?style=flat-square&label=license)](LICENSE)
@@ -34,7 +32,7 @@
 本插件把窗口中的窗格按布局排列，并在添加、关闭窗格或调整大小后保持该布局。BSP 布局在 bash 中计算出 tmux 布局字符串，并用一次 `select-layout` 调用应用。
 
 | 布局 | 排列方式 |
-|:-------|:------------|
+| :------- | :------------ |
 | `dwindle` | 二叉空间分割：每个新窗格占剩余空间的一半，朝一个角逐级分割 |
 | `spiral` | 同样的分割，但在每一层反转窗格顺序 |
 | `grid` | tmux 自带的均匀 `tiled` 布局 |
@@ -49,7 +47,7 @@
 ## 环境要求
 
 | 工具 | 版本 | 说明 |
-|:-----|:--------|:------|
+| :----- | :-------- | :------ |
 | tmux | 3.2 或更高 | 更旧的 tmux 会在加载时显示消息，且不绑定任何按键 |
 | bash | 4.0 或更高 | 入口脚本使用关联数组。在 macOS 的 `/bin/bash` 3.2 上会显示消息且不绑定任何按键，请用 `brew install bash` 安装新版 bash |
 | fzf | 可选 | 用于布局选择器、窗格跳转、交换选择器、项目启动器，以及不带名称时选择标记或预设。fzf 0.53.0 及以后用 `--tmux` 打开，更旧的 fzf 在 `display-popup` 中运行 |
@@ -89,7 +87,7 @@ run-shell ~/.tmux/plugins/tmux-tiling-revamped/tmux-tiling-revamped.tmux
 ```
 
 | 分组 | 命令 |
-|:------|:---------|
+| :------ | :--------- |
 | 布局 | `layout dwindle [flags]`、`layout spiral [flags]`、`layout grid`、`layout main-center`、`layout main-vertical`、`layout main-horizontal`、`layout monocle`、`layout deck` |
 | 操作 | `balance`、`equalize`、`rotate [90,180,270]`、`flip [h,v]`、`promote`、`circulate [next,prev]`、`autosplit`、`focus-resize`、`resize-master [grow,shrink]`、`sync`、`swap [U,D,L,R]`、`swap-pick`、`swap-biggest`、`pick`、`cycle [next,prev]`、`undo`、`redo`、`smart-borders`、`pane-jump` |
 | 功能 | `mark <name>`、`unmark [name]`、`jump [name]`、`scratchpad [name] [command]`、`preset save <name>`、`preset apply [name]`、`workspace <N>`、`move-to-workspace <N>`、`back-and-forth`、`project`、`focus-back`、`focus-forward` |
@@ -101,7 +99,7 @@ run-shell ~/.tmux/plugins/tmux-tiling-revamped/tmux-tiling-revamped.tmux
 `dwindle` 和 `spiral` 接受一个四字母的标志字符串，共 16 种组合。默认为 `brvc`。
 
 | 位置 | 取值 | 含义 |
-|:---------|:-------|:--------|
+| :--------- | :------- | :-------- |
 | 1 | `t`、`b` | 朝上方或下方分割 |
 | 2 | `l`、`r` | 朝左侧或右侧分割 |
 | 3 | `h`、`v` | 第一次分割为水平或垂直 |
@@ -143,7 +141,7 @@ set -g @tiling_revamped_workspaces '1'
 ## 配置
 
 | 选项 | 默认值 | 含义 |
-|:-------|:--------|:--------|
+| :------- | :-------- | :-------- |
 | `@tiling_revamped_auto_apply` | `1` | 添加、删除窗格或调整大小时重新应用布局 |
 | `@tiling_revamped_enabled` | 空 | 窗口选项。`1` 表示在该窗口重新应用，其他值则不应用 |
 | `@tiling_revamped_dynamic_layout` | 空 | 以空格分隔的 `count:layout` 对 |
@@ -185,7 +183,7 @@ set -g @tiling_revamped_workspaces '1'
 这些选项由插件自行管理，请勿设置。预设除外，你可以按同样格式手写。
 
 | 选项 | 作用域 | 保存内容 |
-|:-------|:------|:------|
+| :------- | :------ | :------ |
 | `@tiling_revamped_layout` | window | 当前布局名称 |
 | `@tiling_revamped_orientation` | window | BSP 标志 |
 | `@tiling_revamped_layout_history` | window | 撤销栈，最多 10 条 |
@@ -209,7 +207,7 @@ set -g @tiling_revamped_workspaces '1'
 所有默认按键都是 `prefix` 之后按 `M-` 加大写字母。tmux 自身不绑定这一范围，tmux-revamped 系列把它留给本插件。每个按键都有对应的 `@tiling_revamped_key_<action>` 选项，设为空字符串即可解除绑定。
 
 | 按键 | 动作 | 选项 |
-|:----|:-------|:-------|
+| :---- | :------- | :------- |
 | `M-A` | 沿较长的轴分割 | `@tiling_revamped_key_autotile` |
 | `M-B` | 在布局内平衡窗格 | `@tiling_revamped_key_balance` |
 | `M-C` | 循环窗格 | `@tiling_revamped_key_circulate` |
@@ -279,10 +277,11 @@ BSP 布局分三步应用：
 ## 开发
 
 | 命令 | 运行内容 |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make test` | bats 测试套件，包括单元测试和集成测试 |
 | `make test-unit` | [`test/lib`](test/lib) 下的单元测试 |
-| `make lint` | 对所有 shell 文件运行 warning 级别的 shellcheck |
+| `make test-linux` | 在 Ubuntu 容器中运行 bats 测试套件 |
+| `make lint` | ShellCheck、插件专用检查、yamllint、actionlint、jq、markdownlint、checkmake 和 zizmor，要求零问题；zizmor 在 Docker 中运行 |
 | `make coverage` | kcov 行覆盖率，下限 95%，仅 Linux |
 
 在 macOS 上，运行 `brew bundle` 会根据 [`Brewfile`](Brewfile) 安装这些目标用到的所有工具。
@@ -302,7 +301,7 @@ BSP 布局分三步应用：
 在一个成员中发现的缺陷，要在全部成员中排查之后才算修复完成。
 
 | 成员 | 功能 |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | 编辑并保存 tmux 配置后，它会自动重新加载，无需按键，也无需命令 |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | 在 tmux 状态栏显示电池状态，从不阻塞状态栏渲染 |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | 在 tmux 状态栏显示每个已连接的蓝牙设备及其电量，不阻塞渲染 |

@@ -1,0 +1,66 @@
+---
+name: bot-merge
+
+"on":
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bot-merge-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    name: merge green bot pull requests
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      actions: write  # starts ci on main after a merge
+      contents: write  # merges the pull request into main
+      pull-requests: write  # reads and merges bot pull requests
+    steps:
+      - uses:
+          step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c
+        with:
+          egress-policy: audit
+      - name: Merge every open bot pull request whose checks all passed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          OPEN_BOTS: >-
+            .[] | select(.author.is_bot) | "\(.number) \(.headRefOid)"
+          NOT_GREEN: >-
+            [.statusCheckRollup[] | (.conclusion // .state // "PENDING")
+            | select(. != "SUCCESS" and . != "SKIPPED" and . != "NEUTRAL")]
+            | length
+        run: |
+          set -euo pipefail
+          merged=0
+          pulls="$(gh pr list --repo "${REPO}" --state open \
+            --json number,author,headRefOid -q "${OPEN_BOTS}")"
+          while read -r number head; do
+            [ -n "${number}" ] || continue
+            waiting="$(gh pr view "${number}" --repo "${REPO}" \
+              --json statusCheckRollup -q "${NOT_GREEN}")"
+            if [ "${waiting}" != "0" ]; then
+              echo "#${number}: ${waiting} check(s) are not green yet"
+              continue
+            fi
+            title="$(gh pr view "${number}" --repo "${REPO}" \
+              --json title -q .title)"
+            gh pr merge "${number}" --repo "${REPO}" --squash \
+              --match-head-commit "${head}" \
+              --subject "${title} (#${number})" \
+              --body "Bot update, merged after every check passed on ${head}."
+            merged=$((merged + 1))
+          done <<EOF
+          ${pulls}
+          EOF
+          if [ "${merged}" -gt 0 ]; then
+            gh workflow run ci.yml --repo "${REPO}" --ref "${DEFAULT_BRANCH}"
+          fi

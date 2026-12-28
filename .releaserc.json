@@ -27,7 +27,7 @@
     [
       "@semantic-release/exec",
       {
-        "prepareCmd": "sh .github/scripts/set-version.sh ${nextRelease.version}"
+        "prepareCmd": "sh .github/scripts/set-version.sh ${nextRelease.version} && sh .github/scripts/changelog-headings.sh CHANGELOG.md"
       }
     ],
     [

@@ -1,14 +1,12 @@
-<div align="center">
+<h1 align="center">tmux-tiling-revamped</h1>
 
-# tmux-tiling-revamped
+<div align="center">
 
 <strong>Tiling window management for tmux: eight layouts including BSP dwindle and spiral, with layout undo.</strong>
 
 English &nbsp;|&nbsp; [日本語](README.ja.md) &nbsp;|&nbsp; [简体中文](README.zh-Hans.md) &nbsp;|&nbsp; [繁體中文（香港）](README.zh-HK.md)
 
-[![family](https://img.shields.io/github/actions/workflow/status/tmux-revamped/tmux-tiling-revamped/family.yml?branch=main&style=flat-square&label=family)](https://github.com/tmux-revamped/tmux-tiling-revamped/actions/workflows/family.yml)
-[![tests](https://img.shields.io/github/actions/workflow/status/tmux-revamped/tmux-tiling-revamped/tests.yml?branch=main&style=flat-square&label=tests)](https://github.com/tmux-revamped/tmux-tiling-revamped/actions/workflows/tests.yml)
-[![tiling checks](https://img.shields.io/github/actions/workflow/status/tmux-revamped/tmux-tiling-revamped/tiling-checks.yml?branch=main&style=flat-square&label=tiling%20checks)](https://github.com/tmux-revamped/tmux-tiling-revamped/actions/workflows/tiling-checks.yml)
+[![ci](https://img.shields.io/github/actions/workflow/status/tmux-revamped/tmux-tiling-revamped/ci.yml?branch=main&style=flat-square&label=ci)](https://github.com/tmux-revamped/tmux-tiling-revamped/actions/workflows/ci.yml)
 [![release](https://img.shields.io/github/v/release/tmux-revamped/tmux-tiling-revamped?style=flat-square&label=release)](https://github.com/tmux-revamped/tmux-tiling-revamped/releases/latest)
 [![openssf scorecard](https://img.shields.io/ossf-scorecard/github.com/tmux-revamped/tmux-tiling-revamped?style=flat-square&label=openssf%20scorecard)](https://scorecard.dev/viewer/?uri=github.com/tmux-revamped/tmux-tiling-revamped)
 [![license](https://img.shields.io/github/license/tmux-revamped/tmux-tiling-revamped?style=flat-square&label=license)](LICENSE)
@@ -34,7 +32,7 @@ English &nbsp;|&nbsp; [日本語](README.ja.md) &nbsp;|&nbsp; [简体中文](REA
 The plugin arranges the panes of a window into a layout and keeps it when panes are added, closed or resized. The BSP layouts compute a tmux layout string in bash and apply it with one `select-layout` call.
 
 | Layout | Arrangement |
-|:-------|:------------|
+| :------- | :------------ |
 | `dwindle` | binary space partition: each new pane takes half of the remaining space, cascading toward a corner |
 | `spiral` | the same partition with the pane order reversed at each depth |
 | `grid` | tmux's even `tiled` layout |
@@ -49,7 +47,7 @@ Beyond layouts it has pane operations such as promote, rotate, flip, circulate a
 ## Requirements
 
 | Tool | Version | Notes |
-|:-----|:--------|:------|
+| :----- | :-------- | :------ |
 | tmux | 3.2 or later | Older tmux shows a message at load and binds nothing |
 | bash | 4.0 or later | The entry point uses associative arrays. On the macOS `/bin/bash` 3.2 it shows a message and binds nothing, so install a newer bash with `brew install bash` |
 | fzf | optional | Layout picker, pane jumper, swap picker, project launcher, and picking a mark or preset without a name. fzf 0.53.0 or later opens with `--tmux`. An older fzf runs inside `display-popup` |
@@ -89,7 +87,7 @@ Every key runs a command of [`src/tiling.sh`](src/tiling.sh). You can call the s
 ```
 
 | Group | Commands |
-|:------|:---------|
+| :------ | :--------- |
 | Layouts | `layout dwindle [flags]`, `layout spiral [flags]`, `layout grid`, `layout main-center`, `layout main-vertical`, `layout main-horizontal`, `layout monocle`, `layout deck` |
 | Operations | `balance`, `equalize`, `rotate [90,180,270]`, `flip [h,v]`, `promote`, `circulate [next,prev]`, `autosplit`, `focus-resize`, `resize-master [grow,shrink]`, `sync`, `swap [U,D,L,R]`, `swap-pick`, `swap-biggest`, `pick`, `cycle [next,prev]`, `undo`, `redo`, `smart-borders`, `pane-jump` |
 | Features | `mark <name>`, `unmark [name]`, `jump [name]`, `scratchpad [name] [command]`, `preset save <name>`, `preset apply [name]`, `workspace <N>`, `move-to-workspace <N>`, `back-and-forth`, `project`, `focus-back`, `focus-forward` |
@@ -101,7 +99,7 @@ Every key runs a command of [`src/tiling.sh`](src/tiling.sh). You can call the s
 `dwindle` and `spiral` take a four-letter flag string, 16 combinations in all. The default is `brvc`.
 
 | Position | Values | Meaning |
-|:---------|:-------|:--------|
+| :--------- | :------- | :-------- |
 | 1 | `t`, `b` | cascade toward the top or the bottom |
 | 2 | `l`, `r` | cascade toward the left or the right |
 | 3 | `h`, `v` | first split horizontal or vertical |
@@ -143,7 +141,7 @@ set -g @tiling_revamped_workspaces '1'
 ## Configuration
 
 | Option | Default | Meaning |
-|:-------|:--------|:--------|
+| :------- | :-------- | :-------- |
 | `@tiling_revamped_auto_apply` | `1` | reapply the layout when panes are added, removed or resized |
 | `@tiling_revamped_enabled` | empty | window option. `1` reapplies in that window, any other value does not |
 | `@tiling_revamped_dynamic_layout` | empty | space-separated `count:layout` pairs |
@@ -185,7 +183,7 @@ set -g @tiling_revamped_workspaces '1'
 The plugin manages these options itself. Do not set them, except presets, which you may write by hand in the same format.
 
 | Option | Scope | Holds |
-|:-------|:------|:------|
+| :------- | :------ | :------ |
 | `@tiling_revamped_layout` | window | current layout name |
 | `@tiling_revamped_orientation` | window | BSP flags |
 | `@tiling_revamped_layout_history` | window | undo stack, at most 10 entries |
@@ -209,7 +207,7 @@ The plugin manages these options itself. Do not set them, except presets, which 
 Every default is `prefix` followed by `M-` and an uppercase letter, a range stock tmux leaves unbound and the tmux-revamped family reserves for this plugin. Each key has a `@tiling_revamped_key_<action>` option. An empty string unbinds it.
 
 | Key | Action | Option |
-|:----|:-------|:-------|
+| :---- | :------- | :------- |
 | `M-A` | split along the longer axis | `@tiling_revamped_key_autotile` |
 | `M-B` | balance panes within the layout | `@tiling_revamped_key_balance` |
 | `M-C` | circulate panes | `@tiling_revamped_key_circulate` |
@@ -279,10 +277,11 @@ Hooks pass the window they fired for, and a hook for a background window does no
 ## Development
 
 | Command | What it runs |
-|:--------|:-------------|
+| :-------- | :------------- |
 | `make test` | the bats suite, unit and integration |
 | `make test-unit` | the unit tests under [`test/lib`](test/lib) |
-| `make lint` | shellcheck at warning level on every shell file |
+| `make test-linux` | the bats suite in an Ubuntu container |
+| `make lint` | ShellCheck, the plugin checks, yamllint, actionlint, jq, markdownlint, checkmake and zizmor at zero findings; zizmor runs in Docker |
 | `make coverage` | kcov line coverage with a 95 percent floor, Linux only |
 
 On macOS, `brew bundle` installs every tool these targets call, from the [`Brewfile`](Brewfile).
@@ -302,7 +301,7 @@ This plugin is one member of the tmux-revamped family. Every member carries the 
 A defect found in one member is hunted across all of them before the fix is called done.
 
 | Member | What it does |
-|---|---|
+| --- | --- |
 | [`tmux-autoreload-revamped`](https://github.com/tmux-revamped/tmux-autoreload-revamped) | Edit your tmux config, save, and watch it reload itself, no key, no command |
 | [`tmux-battery-revamped`](https://github.com/tmux-revamped/tmux-battery-revamped) | Battery status for your tmux status bar, without ever blocking the status render |
 | [`tmux-bluetooth-revamped`](https://github.com/tmux-revamped/tmux-bluetooth-revamped) | Every connected Bluetooth device and its battery in your tmux status bar, without blocking the render |
