@@ -1,0 +1,421 @@
+.TH TILING-REVAMPED 1 "2026-12-28" "tiling-revamped" "User Commands"
+.SH NAME
+tiling-revamped \- tiling window management for tmux
+.SH SYNOPSIS
+.B tiling-revamped
+.RI [ options ]
+.I command
+.RI [ argument ...]
+.SH DESCRIPTION
+.B tiling-revamped
+arranges the panes of a tmux window in eight layouts, keeps a layout history per
+window, and adds marks, presets, a scratchpad, pickers and hooks that reapply
+the layout when panes change. The entry point
+.B tiling-revamped.tmux
+runs
+.B apply
+once when tmux loads the plugin. It needs tmux 3.2 or later.
+.PP
+Run with no command on a terminal, it offers a menu.
+.SH COMMANDS
+.TP
+.B layout NAME [FLAGS]
+Dwindle, spiral, grid, main\-vertical, main\-horizontal, main\-center, monocle
+or deck.
+.TP
+.B balance
+Reset the splits of the layout.
+.TP
+.B equalize
+Even the panes, ignoring the layout.
+.TP
+.B rotate [90|180|270]
+Turn a dwindle or spiral layout.
+.TP
+.B flip [h|v]
+Mirror a dwindle or spiral layout.
+.TP
+.B promote
+Swap the pane with the master.
+.TP
+.B circulate [next|prev]
+Shift every pane one place.
+.TP
+.B autosplit
+Split along the longer side.
+.TP
+.B focus\-resize
+Grow the focused pane.
+.TP
+.B resize\-master [grow|shrink]
+Resize the master pane.
+.TP
+.B sync
+Toggle synchronize\-panes.
+.TP
+.B swap [U|D|L|R]
+Swap with a neighbour.
+.TP
+.B swap\-pick
+Swap with a pane chosen in fzf.
+.TP
+.B swap\-biggest
+Swap with the largest pane.
+.TP
+.B pick
+The layout picker.
+.TP
+.B cycle [next|prev]
+The next layout in the cycle.
+.TP
+.B undo
+The previous layout.
+.TP
+.B redo
+The undone layout.
+.TP
+.B smart\-borders
+Hide borders around a lone pane.
+.TP
+.B pane\-jump
+Jump to any pane of any session.
+.TP
+.B mark NAME
+Name the pane.
+.TP
+.B unmark [NAME]
+Remove a name.
+.TP
+.B jump [NAME]
+Go to a named pane.
+.TP
+.B scratchpad [NAME] [COMMAND]
+A popup with its own session.
+.TP
+.B preset save|apply [NAME]
+Save or apply a preset.
+.TP
+.B workspace N
+Window N, created when missing.
+.TP
+.B move\-to\-workspace N
+Move the pane to window N.
+.TP
+.B back\-and\-forth
+The window last left.
+.TP
+.B project
+Open a project in a new window.
+.TP
+.B focus\-back
+The pane focused before.
+.TP
+.B focus\-forward
+The pane focused after.
+.TP
+.B dynamic\-layout
+The layout for the pane count.
+.TP
+.B app\-rules
+Act on the pane's command.
+.TP
+.B focus\-record
+Record the focused pane.
+.TP
+.B restore\-layouts
+Apply every window's stored layout.
+.TP
+.B info
+This window's layout state.
+.TP
+.B status
+The layout for a status line.
+.TP
+.B validate [fix]
+Check the stored layout.
+.TP
+.B help\-overlay
+The keys, in a popup.
+.TP
+.B apply
+Bind the keys and hooks now.
+.TP
+.B doctor
+Check this machine.
+.TP
+.B version
+Print the version.
+.TP
+.B help
+Print this page.
+.SH OPTIONS
+.TP
+.B \-\-json
+.B info
+prints one JSON object.
+.TP
+.BI \-\-theme " name"
+Colours of the terminal interface:
+.BR kodougu ,
+.BR catppuccin\-mocha ,
+.BR catppuccin\-latte ,
+.BR dracula ,
+.BR nord ,
+.BR gruvbox ,
+.B tokyo\-night
+or
+.BR mono .
+.TP
+.BI \-\- setting " value"
+Any tmux option under TMUX OPTIONS, named with dashes, such as
+.BR "\-\-split\-ratio 60" .
+Each option also takes the form
+.IR \-\-name = value ,
+and
+.B \-\-
+ends the options.
+.SH ENVIRONMENT
+.TP
+.BI TILING_REVAMPED_ SETTING
+Any tmux option under TMUX OPTIONS in capitals. An option wins over the
+environment, and the environment over the tmux option.
+.TP
+.B TILING_REVAMPED_THEME
+The theme when
+.B \-\-theme
+is not given.
+.TP
+.B TILING_REVAMPED_ACCENT
+A colour such as #CBA6F7 that replaces the accent of the theme.
+.TP
+.B KODOUGU_THEME
+The theme of every tmux\-revamped tool, when nothing above sets one.
+.TP
+.B KODOUGU_ACCENT
+The accent of every tmux\-revamped tool, when the tool's own is unset.
+.TP
+.B NO_COLOR
+Turns colour off in every theme.
+.SH TMUX OPTIONS
+An option set to nothing means its default. A key option set to
+.B off
+or
+.B none
+binds nothing. The default is in parentheses.
+.TP
+.B @tiling_revamped_auto_apply
+Reapply the layout on change (1).
+.TP
+.B @tiling_revamped_enabled
+Window option, 1 or 0 for that window.
+.TP
+.B @tiling_revamped_dynamic_layout
+Count:layout pairs (empty).
+.TP
+.B @tiling_revamped_app_rules
+Pattern:action lines (empty).
+.TP
+.B @tiling_revamped_default_layout
+Layout of every new window (empty).
+.TP
+.B @tiling_revamped_default_orientation
+BSP flags of a new window (brvc).
+.TP
+.B @tiling_revamped_split_ratio
+First BSP split, 20 to 80 (50).
+.TP
+.B @tiling_revamped_master_ratio
+Master size, 20 to 90 (60).
+.TP
+.B @tiling_revamped_main_center_ratio
+Center width, 20 to 90 (60).
+.TP
+.B @tiling_revamped_resize_step
+Percent per resize, 1 to 20 (5).
+.TP
+.B @tiling_revamped_focus_resize
+1 grows the focused pane (0).
+.TP
+.B @tiling_revamped_focus_ratio
+Its size, 10 to 90 (62).
+.TP
+.B @tiling_revamped_focus_history
+1 records focus (0).
+.TP
+.B @tiling_revamped_focus_max
+History entries, 2 to 500 (20).
+.TP
+.B @tiling_revamped_cycle_layouts
+The cycle order (all eight).
+.TP
+.B @tiling_revamped_alt_keys
+1 binds in the root table (0).
+.TP
+.B @tiling_revamped_navigator
+1 binds vim\-aware M\-h to M\-l (0).
+.TP
+.B @tiling_revamped_workspaces
+1 binds M\-0 to M\-9, with alt_keys (0).
+.TP
+.B @tiling_revamped_shiftnum
+Shift plus 1 to 0 (!@#$%^&*()).
+.TP
+.B @tiling_revamped_project_dir
+Root of the project launcher (empty).
+.TP
+.B @tiling_revamped_project_depth
+Folder depth searched (1).
+.TP
+.B @tiling_revamped_scratch_width
+Scratchpad width (80%).
+.TP
+.B @tiling_revamped_scratch_height
+Scratchpad height (75%).
+.TP
+.B @tiling_revamped_pick_width
+Picker width (60%).
+.TP
+.B @tiling_revamped_pick_height
+Picker height (40%).
+.TP
+.B @tiling_revamped_pick_preview_width
+Picker preview width (60%).
+.TP
+.B @tiling_revamped_jump_width
+Pane jumper width (70%).
+.TP
+.B @tiling_revamped_jump_height
+Pane jumper height (60%).
+.TP
+.B @tiling_revamped_jump_preview_width
+Pane jumper preview width (60%).
+.TP
+.B @tiling_revamped_help_width
+Help overlay width (50%).
+.TP
+.B @tiling_revamped_help_height
+Help overlay height (60%).
+.TP
+.B @tiling_revamped_smart_borders
+1 hides a lone pane's border (0).
+.TP
+.B @tiling_revamped_border_status
+Border status restored (top).
+.TP
+.B @tiling_revamped_warn_conflicts
+0 silences key conflicts (1).
+.TP
+.B @tiling_revamped_enable_logging
+1 logs errors (0).
+.TP
+.B @tiling_revamped_key_dwindle
+(M\-D).
+.TP
+.B @tiling_revamped_key_spiral
+(M\-S).
+.TP
+.B @tiling_revamped_key_balance
+(M\-B).
+.TP
+.B @tiling_revamped_key_equalize
+(M\-E).
+.TP
+.B @tiling_revamped_key_promote
+(M\-M).
+.TP
+.B @tiling_revamped_key_rotate
+(M\-R).
+.TP
+.B @tiling_revamped_key_flip
+(M\-F).
+.TP
+.B @tiling_revamped_key_circulate
+(M\-C).
+.TP
+.B @tiling_revamped_key_autotile
+(M\-A).
+.TP
+.B @tiling_revamped_key_cycle
+(M\-O).
+.TP
+.B @tiling_revamped_key_mark
+(M\-K).
+.TP
+.B @tiling_revamped_key_jump
+(M\-J).
+.TP
+.B @tiling_revamped_key_scratchpad
+(M\-T).
+.TP
+.B @tiling_revamped_key_main_vertical
+(M\-V).
+.TP
+.B @tiling_revamped_key_main_horizontal
+(M\-H).
+.TP
+.B @tiling_revamped_key_master_grow
+(M\-G).
+.TP
+.B @tiling_revamped_key_master_shrink
+(M\-X).
+.TP
+.B @tiling_revamped_key_sync
+(M\-Y).
+.TP
+.B @tiling_revamped_key_swap_up
+(unbound).
+.TP
+.B @tiling_revamped_key_swap_down
+(unbound).
+.TP
+.B @tiling_revamped_key_swap_left
+(unbound).
+.TP
+.B @tiling_revamped_key_swap_right
+(unbound).
+.TP
+.B @tiling_revamped_key_pick_layout
+(M\-L).
+.TP
+.B @tiling_revamped_key_pick_layout_alt
+Root Alt key for the picker (unbound).
+.TP
+.B @tiling_revamped_key_undo
+(M\-U).
+.TP
+.B @tiling_revamped_key_redo
+(M\-Z).
+.TP
+.B @tiling_revamped_key_help
+(M\-I).
+.TP
+.B @tiling_revamped_key_swap_biggest
+(M\-W).
+.TP
+.B @tiling_revamped_key_focus_back
+(M\-P).
+.TP
+.B @tiling_revamped_key_focus_forward
+(M\-N).
+.TP
+.B @tiling_revamped_key_pane_jump
+(M\-Q).
+.TP
+.B @tiling_revamped_key_project
+Project launcher (unbound).
+.TP
+.B @tiling_revamped_key_back_and_forth
+In workspace mode (Tab).
+.TP
+.B @revamped_theme
+The theme of every tmux\-revamped tool, when nothing else sets one.
+.SH FILES
+.TP
+.B ~/.tmux/tiling\-revamped\-logs/tiling\-revamped.log
+The error log, written when
+.B @tiling_revamped_enable_logging
+is 1.
+.SH EXIT STATUS
+0 on success, 1 on any failure.
+.SH SEE ALSO
+.BR tmux (1)

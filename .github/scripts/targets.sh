@@ -1,12 +1,19 @@
 #!/bin/sh
 set -eu
 
+root=$(cd "$(dirname "$0")/../.." && pwd)
 printf '%s\n' 'targets:' \
-  '  lint        ShellCheck, the plugin checks, yamllint, actionlint, jq, markdownlint, checkmake and zizmor at zero findings' \
-  '  test        the bats suites' \
-  '  test-unit   the unit tests under test/lib' \
+  '  fmt         format every script with shfmt -i 2' \
+  '  lint        shfmt, ShellCheck, zsh, fish, mandoc, yamllint, actionlint, ruff, ruby, rubocop, jq, gawk, markdownlint, checkmake, vhs and zizmor at zero findings' \
+  '  test        the bats suites under the system sh' \
+  '  test-all    the bats suites under every installed shell, both builds of bash and zsh on macOS' \
   '  test-linux  the bats suites in an Ubuntu container' \
-  '  coverage    kcov line coverage, gate 95%, on Linux only' \
+  '  coverage    bashcov on this Mac and in the Ubuntu container, merged, gate 100%' \
   '  check       lint and test' \
   '  all         the same as check' \
-  '  clean       remove the coverage output'
+  '  screens     the README screens, recorded from the real tool with VHS, on macOS' \
+  '  install     the tool, its man page and completions under PREFIX, ~/.local by default'
+if [ -f "${root}/.github/scripts/new-member.sh" ]; then
+  printf '%s\n' '  new-member  a new member from this template, NAME=example, in DEST, ../tmux-NAME-revamped by default'
+fi
+printf '%s\n' '  clean       remove the coverage output'

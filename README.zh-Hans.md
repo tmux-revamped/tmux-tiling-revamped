@@ -12,285 +12,345 @@
 [![license](https://img.shields.io/github/license/tmux-revamped/tmux-tiling-revamped?style=flat-square&label=license)](LICENSE)
 
 <p align="center">
-  <a href="#功能">功能</a> &nbsp;|&nbsp;
-  <a href="#环境要求">环境要求</a> &nbsp;|&nbsp;
-  <a href="#安装">安装</a> &nbsp;|&nbsp;
+  <a href="#快速开始">快速开始</a> &nbsp;|&nbsp;
   <a href="#用法">用法</a> &nbsp;|&nbsp;
-  <a href="#配置">配置</a> &nbsp;|&nbsp;
-  <a href="#快捷键">快捷键</a> &nbsp;|&nbsp;
-  <a href="#工作原理">工作原理</a>
+  <a href="#按键">按键</a> &nbsp;|&nbsp;
+  <a href="#选项">选项</a> &nbsp;|&nbsp;
+  <a href="#界面">界面</a>
 </p>
 
 </div>
 
-**8** 种布局。**19** 个操作。**26** 个默认按键，全部是 `M-` 加大写字母，没有一个是 tmux 自带的按键。每个窗口最多 **10** 步撤销。
+<p align="center">
+  <img src="screens/hero.gif" alt="用按键应用 dwindle、spiral 和主窗格布局，再撤销和重做的 tmux" width="800">
+</p>
+
+```console
+$ tiling-revamped info
+Layout:      dwindle
+Panes:       4
+Orientation: brvc (bottom-right, vertical, corner)
+Master:      60%
+BSP split:   50%
+Undo depth:  0
+```
+
+每种布局一次计算完成，一次调用交给 tmux。添加、关闭窗格或调整大小后布局保持不变，每个窗口有自己的撤销历史。
 
 ---
 
-## 功能
+## 快速开始
 
-本插件把窗口中的窗格按布局排列，并在添加、关闭窗格或调整大小后保持该布局。BSP 布局在 bash 中计算出 tmux 布局字符串，并用一次 `select-layout` 调用应用。
+### 前提条件
 
-| 布局 | 排列方式 |
-| :------- | :------------ |
-| `dwindle` | 二叉空间分割：每个新窗格占剩余空间的一半，朝一个角逐级分割 |
-| `spiral` | 同样的分割，但在每一层反转窗格顺序 |
-| `grid` | tmux 自带的均匀 `tiled` 布局 |
-| `main-center` | 一个宽的中央窗格，其余窗格平均分到左右两列 |
-| `main-vertical` | 主窗格在左侧，占宽度的 `@tiling_revamped_master_ratio` 百分比，其余窗格在右侧堆叠 |
-| `main-horizontal` | 主窗格在上方，按同样比例占高度，其余窗格在下方堆叠 |
-| `monocle` | 放大当前窗格。再次执行同一命令即可还原 |
-| `deck` | 所有窗格占满高度，以相同宽度并排 |
+| 工具 | 版本 | 用途 |
+| :------- | :------- | :------- |
+| tmux | 3.2 或更高 | 更旧的 tmux 在加载时给出提示，不绑定任何按键 |
+| fzf | 可选 | 各种选择器；0.53.0 及以上用 `--tmux` 打开，旧版本在弹窗中运行。没有 fzf 时布局选择器使用 gum 或编号列表 |
+| fd | 可选 | 项目启动器，没有时使用 `find` |
+| gum | 可选 | 绘制的界面；没有时所有命令输出纯文本 |
 
-除布局外，还有 promote、rotate、flip、circulate 和 swap 等窗格操作，命名的窗格标记、草稿板弹出窗口、保存的预设、i3 风格的工作区、fzf 布局选择器、跨会话的窗格跳转、焦点历史，以及按窗口的撤销和重做。
-
-## 环境要求
-
-| 工具 | 版本 | 说明 |
-| :----- | :-------- | :------ |
-| tmux | 3.2 或更高 | 更旧的 tmux 会在加载时显示消息，且不绑定任何按键 |
-| bash | 4.0 或更高 | 入口脚本使用关联数组。在 macOS 的 `/bin/bash` 3.2 上会显示消息且不绑定任何按键，请用 `brew install bash` 安装新版 bash |
-| fzf | 可选 | 用于布局选择器、窗格跳转、交换选择器、项目启动器，以及不带名称时选择标记或预设。fzf 0.53.0 及以后用 `--tmux` 打开，更旧的 fzf 在 `display-popup` 中运行 |
-| fd | 可选 | 加快项目搜索。没有时启动器使用 `find` |
-
-CI 在 Ubuntu LTS 的 x86_64 和 arm64 上使用 GNU 和 uutils coreutils 运行测试，在 macOS 的 Apple Silicon 上使用系统工具、GNU 工具和 uutils 运行测试。
-
-## 安装
-
-使用 [TPM](https://github.com/tmux-plugins/tpm) 时，把下面这行加入 `~/.tmux.conf`，然后按 `prefix + I`：
+### 安装
 
 ```tmux
 set -g @plugin 'tmux-revamped/tmux-tiling-revamped'
 ```
 
-不使用 TPM 时，克隆仓库并在配置中运行入口脚本：
+然后按 `prefix + I`。不使用 TPM 时，克隆仓库并在 `~/.tmux.conf` 中运行入口脚本：
 
 ```bash
 git clone https://github.com/tmux-revamped/tmux-tiling-revamped ~/.tmux/plugins/tmux-tiling-revamped
 ```
 
 ```tmux
-run-shell ~/.tmux/plugins/tmux-tiling-revamped/tmux-tiling-revamped.tmux
+run-shell ~/.tmux/plugins/tmux-tiling-revamped/tiling-revamped.tmux
 ```
 
-打开几个窗格并按 `prefix + M-D`，即在前缀键之后按 Alt、Shift 和 `d`。窗格会重新排列成 dwindle 布局，新窗格也会加入其中。
+在克隆目录中运行 `make install`，会把 `tiling-revamped` 放到 `~/.local/bin`，man 手册和补全放到 `~/.local/share`。
+
+### 验证
+
+```bash
+~/.tmux/plugins/tmux-tiling-revamped/bin/tiling-revamped doctor
+```
 
 ## 用法
 
-每个按键都运行 [`src/tiling.sh`](src/tiling.sh) 的一条命令。你可以从 shell、脚本或自己的绑定中调用同样的命令：
+每个按键都运行 `tiling-revamped` 的一个命令，所以按键、弹窗和脚本走的是同一段代码。在终端中不带参数运行会显示菜单。所有命令和设置见 `man tiling-revamped`。
 
 ```bash
-~/.tmux/plugins/tmux-tiling-revamped/src/tiling.sh layout dwindle brvc
-~/.tmux/plugins/tmux-tiling-revamped/src/tiling.sh rotate 180
-~/.tmux/plugins/tmux-tiling-revamped/src/tiling.sh preset save dev
-~/.tmux/plugins/tmux-tiling-revamped/src/tiling.sh help
+tiling-revamped layout dwindle brvc
+tiling-revamped rotate 180
+tiling-revamped preset save dev
+tiling-revamped --split-ratio 70 layout dwindle
 ```
 
-| 分组 | 命令 |
-| :------ | :--------- |
-| 布局 | `layout dwindle [flags]`、`layout spiral [flags]`、`layout grid`、`layout main-center`、`layout main-vertical`、`layout main-horizontal`、`layout monocle`、`layout deck` |
-| 操作 | `balance`、`equalize`、`rotate [90,180,270]`、`flip [h,v]`、`promote`、`circulate [next,prev]`、`autosplit`、`focus-resize`、`resize-master [grow,shrink]`、`sync`、`swap [U,D,L,R]`、`swap-pick`、`swap-biggest`、`pick`、`cycle [next,prev]`、`undo`、`redo`、`smart-borders`、`pane-jump` |
-| 功能 | `mark <name>`、`unmark [name]`、`jump [name]`、`scratchpad [name] [command]`、`preset save <name>`、`preset apply [name]`、`workspace <N>`、`move-to-workspace <N>`、`back-and-forth`、`project`、`focus-back`、`focus-forward` |
-| 自动化 | `dynamic-layout`、`app-rules`、`focus-record` |
-| 诊断 | `info`、`status`、`help-overlay`、`doctor`、`validate [fix]`、`restore-layouts`、`help` |
+| 命令 | 作用 |
+| :------- | :------- |
+| `tiling-revamped layout NAME [FLAGS]` | 应用布局 |
+| `tiling-revamped balance` | 恢复当前布局的分割比例 |
+| `tiling-revamped equalize` | 忽略布局，平均分配窗格 |
+| `tiling-revamped rotate [90\|180\|270]` | 旋转 dwindle 或 spiral 布局 |
+| `tiling-revamped flip [h\|v]` | 镜像 dwindle 或 spiral 布局 |
+| `tiling-revamped promote` | 与主窗格交换 |
+| `tiling-revamped circulate [next\|prev]` | 所有窗格移动一位 |
+| `tiling-revamped autosplit` | 沿较长的边分割 |
+| `tiling-revamped focus-resize` | 放大当前窗格 |
+| `tiling-revamped resize-master [grow\|shrink]` | 调整主窗格大小 |
+| `tiling-revamped sync` | 开关 synchronize-panes |
+| `tiling-revamped swap [U\|D\|L\|R]` | 与相邻窗格交换 |
+| `tiling-revamped swap-pick` | 与 fzf 中选择的窗格交换 |
+| `tiling-revamped swap-biggest` | 与最大的窗格交换 |
+| `tiling-revamped pick` | 布局选择器 |
+| `tiling-revamped cycle [next\|prev]` | 循环中的下一个布局 |
+| `tiling-revamped undo` | 上一个布局 |
+| `tiling-revamped redo` | 撤销掉的布局 |
+| `tiling-revamped smart-borders` | 隐藏唯一窗格的边框 |
+| `tiling-revamped pane-jump` | 跳到任意会话的任意窗格 |
+| `tiling-revamped mark NAME` | 给窗格命名 |
+| `tiling-revamped unmark [NAME]` | 删除名称 |
+| `tiling-revamped jump [NAME]` | 跳到已命名的窗格 |
+| `tiling-revamped scratchpad [NAME] [COMMAND]` | 带独立会话的弹窗 |
+| `tiling-revamped preset save\|apply [NAME]` | 保存或应用预设 |
+| `tiling-revamped workspace N` | 切到窗口 N，不存在则创建 |
+| `tiling-revamped move-to-workspace N` | 把窗格移到窗口 N |
+| `tiling-revamped back-and-forth` | 回到上一个窗口 |
+| `tiling-revamped project` | 在新窗口中打开项目 |
+| `tiling-revamped focus-back` | 之前聚焦的窗格 |
+| `tiling-revamped focus-forward` | 之后聚焦的窗格 |
+| `tiling-revamped dynamic-layout` | 按窗格数量选布局 |
+| `tiling-revamped app-rules` | 按窗格中的命令处理 |
+| `tiling-revamped focus-record` | 记录当前窗格 |
+| `tiling-revamped restore-layouts` | 应用每个窗口保存的布局 |
+| `tiling-revamped info [--json]` | 本窗口的布局状态 |
+| `tiling-revamped status` | 带符号的布局名，供脚本使用 |
+| `tiling-revamped validate [fix]` | 检查保存的布局 |
+| `tiling-revamped help-overlay` | 在弹窗中显示按键 |
+| `tiling-revamped apply` | 绑定按键和钩子 |
+| `tiling-revamped doctor` | 每个依赖一行 |
+| `tiling-revamped version` | 版本和 tmux 版本 |
+| `tiling-revamped help` | 帮助页 |
 
-### BSP 方向
+## 布局
 
-`dwindle` 和 `spiral` 接受一个四字母的标志字符串，共 16 种组合。默认为 `brvc`。
+| 布局 | 排列方式 |
+| :------- | :------- |
+| `dwindle` | 二分空间：每个新窗格占剩余空间的一半，朝一个角收缩 |
+| `spiral` | 同样的划分，每一层反转窗格顺序 |
+| `grid` | tmux 均匀的 `tiled` 布局 |
+| `main-center` | 中间一个宽窗格，左右各一列 |
+| `main-vertical` | 主窗格在左，宽度为 `@tiling_revamped_master_ratio` 百分比 |
+| `main-horizontal` | 主窗格在上，高度按同一比例 |
+| `monocle` | 放大当前窗格，再次执行则还原 |
+| `deck` | 所有窗格占满高度，并排排列 |
 
-| 位置 | 取值 | 含义 |
-| :--------- | :------- | :-------- |
-| 1 | `t`、`b` | 朝上方或下方分割 |
-| 2 | `l`、`r` | 朝左侧或右侧分割 |
-| 3 | `h`、`v` | 第一次分割为水平或垂直 |
-| 4 | `c`、`s` | 角落，即 dwindle，或 spiral |
+`dwindle` 和 `spiral` 接受四个字母的标志，默认 `brvc`：`t` 或 `b`、`l` 或 `r` 表示窗格收缩的角，`h` 或 `v` 表示第一次分割方向，`c` 为 dwindle，`s` 为 spiral。
 
-`@tiling_revamped_split_ratio` 设置第一次分割，范围为 20 到 80 百分比，适合超宽屏幕。
+## 按键
 
-### 自动布局
+默认按键都是 `prefix` 后接 `M-` 和大写字母。这是 tmux 默认未使用的范围，插件家族留给本插件。每个按键都有选项 `@tiling_revamped_key_<action>`；`off` 或 `none` 不绑定，设为空表示默认值。
 
-当 `@tiling_revamped_auto_apply` 为默认的 `1` 时，分割、关闭、退出和调整大小的钩子会重新应用窗口的布局。用 `set -w` 设置的 `@tiling_revamped_enabled` 可为单个窗口开启或关闭这一行为。
+| 按键 | 操作 | 选项 |
+| :------- | :------- | :------- |
+| `M-A` | 沿较长边分割 | `@tiling_revamped_key_autotile` |
+| `M-B` | 均衡 | `@tiling_revamped_key_balance` |
+| `M-C` | 轮换 | `@tiling_revamped_key_circulate` |
+| `M-D` | dwindle | `@tiling_revamped_key_dwindle` |
+| `M-E` | 均分 | `@tiling_revamped_key_equalize` |
+| `M-F` | 翻转 | `@tiling_revamped_key_flip` |
+| `M-G` | 放大主窗格 | `@tiling_revamped_key_master_grow` |
+| `M-H` | main-horizontal | `@tiling_revamped_key_main_horizontal` |
+| `M-I` | 按键帮助 | `@tiling_revamped_key_help` |
+| `M-J` | 跳到标记 | `@tiling_revamped_key_jump` |
+| `M-K` | 标记窗格 | `@tiling_revamped_key_mark` |
+| `M-L` | 布局选择器 | `@tiling_revamped_key_pick_layout` |
+| `M-M` | 提升为主窗格 | `@tiling_revamped_key_promote` |
+| `M-N` | 焦点前进 | `@tiling_revamped_key_focus_forward` |
+| `M-O` | 循环布局 | `@tiling_revamped_key_cycle` |
+| `M-P` | 焦点后退 | `@tiling_revamped_key_focus_back` |
+| `M-Q` | 跳到任意窗格 | `@tiling_revamped_key_pane_jump` |
+| `M-R` | 旋转 | `@tiling_revamped_key_rotate` |
+| `M-S` | spiral | `@tiling_revamped_key_spiral` |
+| `M-T` | 草稿窗 | `@tiling_revamped_key_scratchpad` |
+| `M-U` | 撤销 | `@tiling_revamped_key_undo` |
+| `M-V` | main-vertical | `@tiling_revamped_key_main_vertical` |
+| `M-W` | 与最大窗格交换 | `@tiling_revamped_key_swap_biggest` |
+| `M-X` | 缩小主窗格 | `@tiling_revamped_key_master_shrink` |
+| `M-Y` | 同步窗格 | `@tiling_revamped_key_sync` |
+| `M-Z` | 重做 | `@tiling_revamped_key_redo` |
 
-`@tiling_revamped_dynamic_layout` 根据窗格数量选择布局。设为 `1:monocle 2:main-vertical 3:dwindle 5:grid` 时，有四个窗格的窗口使用 dwindle。
+设置前不绑定：`@tiling_revamped_key_swap_up`、`@tiling_revamped_key_swap_down`、`@tiling_revamped_key_swap_left`、`@tiling_revamped_key_swap_right`、`@tiling_revamped_key_project`（还需要 `@tiling_revamped_project_dir`）和 `@tiling_revamped_key_pick_layout_alt`（root 表中的 Alt 键打开选择器，在 vim 或 fzf 中按键原样传递）。`@tiling_revamped_key_back_and_forth` 默认 `Tab`，在工作区模式下为 `M-Tab`。两个操作占用同一按键时，你设置的按键优先，并报告冲突。你自己已经绑定的默认按键保持不变，`doctor` 会说明。
 
-`@tiling_revamped_app_rules` 保存以换行分隔的 `pattern:action` 规则，以 glob 方式与新窗格的命令匹配，第一条匹配的规则生效。`master` 把该窗格提升为主窗格，`float` 和 `scratchpad` 用窗格选项给它打上标记。
+## 选项
 
-### 状态栏
+每个选项也可以用带连字符的命令参数给出，如 `--split-ratio 60`，或用环境变量，如 `TILING_REVAMPED_SPLIT_RATIO`；命令行优先于环境变量，环境变量优先于 tmux 选项。`doctor` 会指出插件不认识的取值。
 
-当前布局名称保存在窗口选项 `@tiling_revamped_layout` 中：
-
-```tmux
-set -g status-right '#{@tiling_revamped_layout} | %H:%M'
-```
-
-`src/tiling.sh status` 会为八种布局分别加上图标后打印名称。
-
-### 工作区与导航
-
-它们会在根键表中绑定 Alt 按键，因此需要把下面两个选项都设为 `1`：
-
-```tmux
-set -g @tiling_revamped_alt_keys '1'
-set -g @tiling_revamped_workspaces '1'
-```
-
-`M-1` 到 `M-9` 切换到该编号的窗口，不存在时创建，`M-0` 切换到窗口 10。Alt 加上按住 Shift 的数字，会把窗格移到该窗口。`@tiling_revamped_shiftnum` 列出你的键盘布局下按 Shift 得到的字符，默认为 `!@#$%^&*()`。`M-Tab` 返回上一个窗口。
-
-`@tiling_revamped_navigator '1'` 在根键表中绑定 `M-h`、`M-j`、`M-k` 和 `M-l` 用于在窗格间移动，当窗格中运行 vim、neovim 或 fzf 时把按键原样传入。
-
-## 配置
-
-| 选项 | 默认值 | 含义 |
-| :------- | :-------- | :-------- |
-| `@tiling_revamped_auto_apply` | `1` | 添加、删除窗格或调整大小时重新应用布局 |
-| `@tiling_revamped_enabled` | 空 | 窗口选项。`1` 表示在该窗口重新应用，其他值则不应用 |
+| tmux 选项 | 默认值 | 含义 |
+| :------- | :------- | :------- |
+| `@tiling_revamped_auto_apply` | `1` | 窗格变化时重新应用布局 |
+| `@tiling_revamped_enabled` | 空 | 窗口选项：`1` 表示该窗口重新应用，其他值则不 |
 | `@tiling_revamped_dynamic_layout` | 空 | 以空格分隔的 `count:layout` 对 |
-| `@tiling_revamped_app_rules` | 空 | 以换行分隔的 `pattern:action` 规则 |
-| `@tiling_revamped_default_layout` | 空 | 应用于每个新窗口的布局 |
-| `@tiling_revamped_default_orientation` | `brvc` | 窗口没有标志时使用的 BSP 标志 |
-| `@tiling_revamped_split_ratio` | `50` | BSP 第一次分割，20 到 80 |
-| `@tiling_revamped_master_ratio` | `60` | main-vertical 和 main-horizontal 的主窗格大小，20 到 90 |
-| `@tiling_revamped_main_center_ratio` | `60` | main-center 的中央宽度，20 到 90 |
-| `@tiling_revamped_resize_step` | `5` | 每次放大或缩小主窗格的百分比 |
-| `@tiling_revamped_focus_resize` | `0` | 设为 `1` 时放大获得焦点的窗格 |
-| `@tiling_revamped_focus_ratio` | `62` | 获得焦点的窗格大小，百分比 |
-| `@tiling_revamped_focus_history` | `0` | 设为 `1` 时为后退和前进按键记录焦点 |
-| `@tiling_revamped_focus_max` | `20` | 每个窗口的历史条目数，2 到 500 |
+| `@tiling_revamped_app_rules` | 空 | 按行分隔的 `pattern:action` 规则 |
+| `@tiling_revamped_default_layout` | 空 | 每个新窗口的布局 |
+| `@tiling_revamped_default_orientation` | `brvc` | 没有标志的窗口使用的 BSP 标志 |
+| `@tiling_revamped_split_ratio` | `50` | 第一次 BSP 分割，20 到 80 |
+| `@tiling_revamped_master_ratio` | `60` | 主窗格大小，20 到 90 |
+| `@tiling_revamped_main_center_ratio` | `60` | 中间宽度，20 到 90 |
+| `@tiling_revamped_resize_step` | `5` | 每次缩放的百分比，1 到 20 |
+| `@tiling_revamped_focus_resize` | `0` | `1` 放大当前窗格 |
+| `@tiling_revamped_focus_ratio` | `62` | 放大后的大小，10 到 90 |
+| `@tiling_revamped_focus_history` | `0` | `1` 记录焦点 |
+| `@tiling_revamped_focus_max` | `20` | 历史条数，2 到 500 |
 | `@tiling_revamped_cycle_layouts` | `dwindle spiral grid main-vertical main-horizontal main-center monocle deck` | 循环顺序 |
-| `@tiling_revamped_alt_keys` | `0` | 设为 `1` 时在根键表中用 Alt 绑定按键，而不是放在前缀键之后 |
-| `@tiling_revamped_navigator` | `0` | 设为 `1` 时绑定感知 vim 的 `M-h`、`M-j`、`M-k`、`M-l` |
-| `@tiling_revamped_workspaces` | `0` | 设为 `1` 时与 `@tiling_revamped_alt_keys` 一起绑定工作区按键 |
-| `@tiling_revamped_shiftnum` | `!@#$%^&*()` | Shift 加 1 到 0 得到的字符 |
+| `@tiling_revamped_alt_keys` | `0` | `1` 在 root 表中用 Alt 绑定 |
+| `@tiling_revamped_navigator` | `0` | `1` 绑定识别 vim 的 `M-h`、`M-j`、`M-k`、`M-l` |
+| `@tiling_revamped_workspaces` | `0` | `1` 与 `alt_keys` 一起绑定 `M-0` 到 `M-9` |
+| `@tiling_revamped_shiftnum` | `!@#$%^&*()` | Shift 加 1 到 0 的字符 |
 | `@tiling_revamped_project_dir` | 空 | 项目启动器的根目录 |
-| `@tiling_revamped_project_depth` | `1` | 搜索项目的目录深度 |
-| `@tiling_revamped_scratch_width` | `80%` | 草稿板弹出窗口宽度 |
-| `@tiling_revamped_scratch_height` | `75%` | 草稿板弹出窗口高度 |
-| `@tiling_revamped_pick_width` | `60%` | 布局选择器宽度 |
-| `@tiling_revamped_pick_height` | `40%` | 布局选择器高度 |
-| `@tiling_revamped_pick_preview_width` | `60%` | 布局选择器预览宽度 |
+| `@tiling_revamped_project_depth` | `1` | 搜索的目录深度 |
+| `@tiling_revamped_scratch_width` | `80%` | 草稿窗宽度 |
+| `@tiling_revamped_scratch_height` | `75%` | 草稿窗高度 |
+| `@tiling_revamped_pick_width` | `60%` | 选择器宽度 |
+| `@tiling_revamped_pick_height` | `40%` | 选择器高度 |
+| `@tiling_revamped_pick_preview_width` | `60%` | 选择器预览宽度 |
 | `@tiling_revamped_jump_width` | `70%` | 窗格跳转宽度 |
 | `@tiling_revamped_jump_height` | `60%` | 窗格跳转高度 |
 | `@tiling_revamped_jump_preview_width` | `60%` | 窗格跳转预览宽度 |
-| `@tiling_revamped_help_width` | `50%` | 帮助浮层宽度 |
-| `@tiling_revamped_help_height` | `60%` | 帮助浮层高度 |
-| `@tiling_revamped_smart_borders` | `0` | 设为 `1` 时在窗口只有一个窗格期间隐藏窗格边框 |
-| `@tiling_revamped_border_status` | `top` | 出现第二个窗格时恢复的 `pane-border-status` |
-| `@tiling_revamped_warn_conflicts` | `1` | 设为 `0` 时加载时不显示按键冲突消息 |
-| `@tiling_revamped_enable_logging` | `0` | 设为 `1` 时把错误写入 `~/.tmux/tiling-revamped-logs/tiling-revamped.log` |
+| `@tiling_revamped_help_width` | `50%` | 按键帮助宽度 |
+| `@tiling_revamped_help_height` | `60%` | 按键帮助高度 |
+| `@tiling_revamped_smart_borders` | `0` | `1` 隐藏唯一窗格的边框 |
+| `@tiling_revamped_border_status` | `top` | 恢复时的边框位置 |
+| `@tiling_revamped_warn_conflicts` | `1` | `0` 不提示按键冲突 |
+| `@tiling_revamped_enable_logging` | `0` | `1` 把错误记到 `~/.tmux/tiling-revamped-logs/` |
 
-### 内部状态
+## 自动化
 
-这些选项由插件自行管理，请勿设置。预设除外，你可以按同样格式手写。
+`auto_apply` 开启时，分割、关闭、退出和调整大小的钩子会重新应用窗口布局。`@tiling_revamped_dynamic_layout '1:monocle 2:main-vertical 3:dwindle'` 按窗格数量选布局。`@tiling_revamped_app_rules` 用通配符匹配新窗格的命令，第一条匹配生效；`master` 提升窗格，`float` 和 `scratchpad` 打标签。`@revamped_theme` 设置整个家族的主题。布局名在窗口选项 `@tiling_revamped_layout` 中，可用于状态栏。`restore-layouts` 在恢复会话后重新应用所有布局。标记在 `@tiling_revamped_marks`，预设以 `layout:flags:ratio` 存在 `@tiling_revamped_preset_<name>`，已绑定的按键和冲突在 `@tiling_revamped_bindings` 和 `@tiling_revamped_conflicts`。
 
-| 选项 | 作用域 | 保存内容 |
-| :------- | :------ | :------ |
-| `@tiling_revamped_layout` | window | 当前布局名称 |
-| `@tiling_revamped_orientation` | window | BSP 标志 |
-| `@tiling_revamped_layout_history` | window | 撤销栈，最多 10 条 |
-| `@tiling_revamped_layout_redo` | window | 重做栈 |
-| `@tiling_revamped_monocle_prev_layout` | window | 关闭 monocle 时恢复的布局 |
-| `@tiling_revamped_applying` | window | 开始应用布局时的秒数，钩子据此跳过重新平铺。超过 10 秒后忽略 |
-| `@tiling_revamped_focus_stack` | window | 获得过焦点的窗格 ID，从旧到新 |
-| `@tiling_revamped_focus_pos` | window | 焦点栈中的游标 |
-| `@tiling_revamped_focus_nav` | window | 后退或前进移动进行中时为 `1`，该移动不会被记录 |
-| `@tiling_revamped_mark` | pane | 窗格的标记名称 |
-| `@tiling_revamped_float` | pane | 被应用规则标记为 `float` 的窗格上为 `1` |
-| `@tiling_revamped_scratchpad` | pane | 被应用规则标记为 `scratchpad` 的窗格上为 `1` |
-| `@tiling_revamped_marks` | global | 所有 `name:pane` 标记 |
-| `@tiling_revamped_last_window` | global | 最近离开的窗口，供 `M-Tab` 使用 |
-| `@tiling_revamped_bindings` | global | 每个功能及其在冲突解决后持有的按键 |
-| `@tiling_revamped_conflicts` | global | 加载时解决的所有按键冲突 |
-| `@tiling_revamped_preset_<name>` | global | 以 `layout:flags:ratio` 保存的预设，例如 `dwindle:brvc:60` |
-
-## 快捷键
-
-所有默认按键都是 `prefix` 之后按 `M-` 加大写字母。tmux 自身不绑定这一范围，tmux-revamped 系列把它留给本插件。每个按键都有对应的 `@tiling_revamped_key_<action>` 选项，设为空字符串即可解除绑定。
-
-| 按键 | 动作 | 选项 |
-| :---- | :------- | :------- |
-| `M-A` | 沿较长的轴分割 | `@tiling_revamped_key_autotile` |
-| `M-B` | 在布局内平衡窗格 | `@tiling_revamped_key_balance` |
-| `M-C` | 循环窗格 | `@tiling_revamped_key_circulate` |
-| `M-D` | dwindle 布局 | `@tiling_revamped_key_dwindle` |
-| `M-E` | 均分窗格 | `@tiling_revamped_key_equalize` |
-| `M-F` | 翻转布局 | `@tiling_revamped_key_flip` |
-| `M-G` | 放大主窗格 | `@tiling_revamped_key_master_grow` |
-| `M-H` | main-horizontal 布局 | `@tiling_revamped_key_main_horizontal` |
-| `M-I` | 帮助浮层 | `@tiling_revamped_key_help` |
-| `M-J` | 跳到已标记的窗格 | `@tiling_revamped_key_jump` |
-| `M-K` | 标记窗格，提示输入名称 | `@tiling_revamped_key_mark` |
-| `M-L` | 布局选择器 | `@tiling_revamped_key_pick_layout` |
-| `M-M` | 把窗格提升为主窗格 | `@tiling_revamped_key_promote` |
-| `M-N` | 在历史中前进焦点 | `@tiling_revamped_key_focus_forward` |
-| `M-O` | 循环切换布局 | `@tiling_revamped_key_cycle` |
-| `M-P` | 在历史中后退焦点 | `@tiling_revamped_key_focus_back` |
-| `M-Q` | 跳到任意会话中的任意窗格 | `@tiling_revamped_key_pane_jump` |
-| `M-R` | 旋转布局 | `@tiling_revamped_key_rotate` |
-| `M-S` | spiral 布局 | `@tiling_revamped_key_spiral` |
-| `M-T` | 草稿板弹出窗口 | `@tiling_revamped_key_scratchpad` |
-| `M-U` | 撤销上一次布局更改 | `@tiling_revamped_key_undo` |
-| `M-V` | main-vertical 布局 | `@tiling_revamped_key_main_vertical` |
-| `M-W` | 与最大的窗格交换 | `@tiling_revamped_key_swap_biggest` |
-| `M-X` | 缩小主窗格 | `@tiling_revamped_key_master_shrink` |
-| `M-Y` | 切换窗格同步 | `@tiling_revamped_key_sync` |
-| `M-Z` | 重做 | `@tiling_revamped_key_redo` |
-
-默认不绑定的有：方向交换 `@tiling_revamped_key_swap_up`、`@tiling_revamped_key_swap_down`、`@tiling_revamped_key_swap_left` 和 `@tiling_revamped_key_swap_right`；项目启动器 `@tiling_revamped_key_project`，它还需要 `@tiling_revamped_project_dir`；以及 `@tiling_revamped_key_pick_layout_alt`，它在根键表中把 Alt 加该键绑定到布局选择器，在 vim 或 fzf 中则把按键原样传入。`@tiling_revamped_key_back_and_forth` 为 `Tab`，只在工作区模式下以 `M-Tab` 生效。
-
-3.0.0 之前的默认按键是单个按键，例如 dwindle 的 `d`，其中很多是 tmux 自带的按键。[`CHANGELOG.md`](CHANGELOG.md) 列出了每个旧按键对应的新按键。要继续使用旧按键，设置对应选项即可：
-
-```tmux
-set -g @tiling_revamped_key_dwindle 'd'
-```
-
-当两个动作落到同一个按键上时，你设置的按键优先于默认按键，落败的动作保持不绑定，插件会在加载时报告冲突并保存到 `@tiling_revamped_conflicts`。当 `@tiling_revamped_alt_keys '1'` 时，以 `M-` 开头的按键按原样绑定在根键表中，因此默认按键无需前缀键即可使用，而 `d` 这样的单个按键会绑定为 `M-d`。
-
-`M-I` 打开一个弹出窗口，列出布局、窗格、标记、草稿板、撤销、窗格跳转和焦点历史的按键，以及每个按键在冲突解决后的实际按键。
-
-## 工作原理
+`alt_keys` 和 `workspaces` 开启时，`M-1` 到 `M-9` 和 `M-0` 切换到窗口 1 到 10，Alt 加 Shift 数字把窗格移过去，`M-Tab` 返回。
 
 ```mermaid
 graph LR
-    Key[按键绑定] --> Dispatch[src/tiling.sh]
-    Hook[tmux 钩子] --> Dispatch
-    Dispatch --> Layouts[布局]
-    Dispatch --> Ops[操作]
-    Dispatch --> Features[功能]
-    Layouts --> Tmux[tmux 命令]
-    Ops --> Tmux
-    Features --> Tmux
-    Tmux --> State[(tmux 用户选项)]
+    Key[key binding] --> Tool[bin/tiling-revamped]
+    Hook[tmux hook] --> Tool
+    Tool --> Lib[lib]
+    Lib --> Tmux[one tmux call]
+    Tmux --> State[(tmux user options)]
 ```
 
-[`tmux-tiling-revamped.tmux`](tmux-tiling-revamped.tmux) 检查 bash 和 tmux 版本，把所有按键绑定收集到一个登记表中，解决冲突，写入绑定，并为需要的选项安装钩子。状态保存在窗口、窗格和全局作用域的 tmux 用户选项中，不使用临时文件。
+## 界面
 
-BSP 布局分三步应用：
+<details>
+<summary>所有界面，用 <code>make screens</code> 在真实的 tmux 中录制，按键显示在状态行上</summary>
+<br>
 
-1. `_bsp_build` 把窗口划分成一棵二叉树。标志决定每次分割的方向，`@tiling_revamped_split_ratio` 决定第一次分割。结果是一个 tmux 布局字符串，例如 `200x50,0,0{100x50,0,0,0,100x50,101,0[...]}`。
-2. `_layout_checksum` 计算 tmux 要求放在自定义布局前面的 16 位校验和。
-3. 一次 `select-layout` 调用放置所有窗格。对于 spiral，随后由 `_bsp_fix_pane_order` 把窗格交换到螺旋位置。
+<table>
+<tr>
+<td width="50%" valign="top"><img src="screens/dwindle.png" alt="tiling-revamped: dwindle"><br><sub><code>dwindle</code>，来自 <code>layouts.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/spiral.png" alt="tiling-revamped: spiral"><br><sub><code>spiral</code>，来自 <code>layouts.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/grid.png" alt="tiling-revamped: grid"><br><sub><code>grid</code>，来自 <code>layouts.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/main-vertical.png" alt="tiling-revamped: main-vertical"><br><sub><code>main-vertical</code>，来自 <code>layouts.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/main-horizontal.png" alt="tiling-revamped: main-horizontal"><br><sub><code>main-horizontal</code>，来自 <code>layouts.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/main-center.png" alt="tiling-revamped: main-center"><br><sub><code>main-center</code>，来自 <code>layouts.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/monocle.png" alt="tiling-revamped: monocle"><br><sub><code>monocle</code>，来自 <code>layouts.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/deck.png" alt="tiling-revamped: deck"><br><sub><code>deck</code>，来自 <code>layouts.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/rotate.png" alt="tiling-revamped: rotate"><br><sub><code>rotate</code>，来自 <code>operations.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/flip.png" alt="tiling-revamped: flip"><br><sub><code>flip</code>，来自 <code>operations.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/resize.png" alt="tiling-revamped: resize"><br><sub><code>resize</code>，来自 <code>operations.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/sync.png" alt="tiling-revamped: sync"><br><sub><code>sync</code>，来自 <code>operations.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/undo.png" alt="tiling-revamped: undo"><br><sub><code>undo</code>，来自 <code>operations.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/redo.png" alt="tiling-revamped: redo"><br><sub><code>redo</code>，来自 <code>operations.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/cycle.png" alt="tiling-revamped: cycle"><br><sub><code>cycle</code>，来自 <code>operations.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/mark.png" alt="tiling-revamped: mark"><br><sub><code>mark</code>，来自 <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/jump.png" alt="tiling-revamped: jump"><br><sub><code>jump</code>，来自 <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/scratchpad.png" alt="tiling-revamped: scratchpad"><br><sub><code>scratchpad</code>，来自 <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/picker.png" alt="tiling-revamped: picker"><br><sub><code>picker</code>，来自 <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/help-overlay.png" alt="tiling-revamped: help-overlay"><br><sub><code>help-overlay</code>，来自 <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/pane-jump.png" alt="tiling-revamped: pane-jump"><br><sub><code>pane-jump</code>，来自 <code>features.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/project.png" alt="tiling-revamped: project"><br><sub><code>project</code>，来自 <code>features.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/swap-pick.png" alt="tiling-revamped: swap-pick"><br><sub><code>swap-pick</code>，来自 <code>stills.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/info.png" alt="tiling-revamped: info"><br><sub><code>info</code>，来自 <code>stills.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/json.png" alt="tiling-revamped: json"><br><sub><code>json</code>，来自 <code>stills.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/status.png" alt="tiling-revamped: status"><br><sub><code>status</code>，来自 <code>stills.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/doctor.png" alt="tiling-revamped: doctor"><br><sub><code>doctor</code>，来自 <code>stills.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/version.png" alt="tiling-revamped: version"><br><sub><code>version</code>，来自 <code>stills.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/error.png" alt="tiling-revamped: error"><br><sub><code>error</code>，来自 <code>stills.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/menu.png" alt="tiling-revamped: menu"><br><sub><code>menu</code>，来自 <code>stills.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/dynamic.png" alt="tiling-revamped: dynamic"><br><sub><code>dynamic</code>，来自 <code>options.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/workspaces.png" alt="tiling-revamped: workspaces"><br><sub><code>workspaces</code>，来自 <code>options.tape</code></sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/themes.png" alt="tiling-revamped: themes"><br><sub><code>themes</code>，来自 <code>themes.tape</code></sub></td>
+<td width="50%" valign="top"><img src="screens/help.png" alt="tiling-revamped: help"><br><sub><code>help</code>，来自 <code>help.tape</code></sub></td>
+</tr>
+</table>
 
-钩子会传入触发它的窗口，因此后台窗口的钩子不会重新平铺你正在查看的窗口。在应用布局期间，`@tiling_revamped_applying` 会阻止钩子再次重新平铺。
+</details>
 
-`doctor` 检查运行环境。`info` 打印窗口的布局状态。当只有一个窗格的窗口仍记录着布局时，`validate` 会失败，`validate fix` 会清除该记录。`restore-layouts` 在每个会话的每个窗口中重新应用保存的布局，用于 tmux-resurrect 恢复会话之后。
+## 可移植性
+
+插件是 POSIX `sh`。CI 在下面每一行上运行全部测试。
+
+| Shell | 状态 |
+| :------ | :------- |
+| `dash`、macOS 上的 `/bin/sh` | 支持 |
+| `bash` 3.2 和 5.x、系统自带的 `zsh` 和 Homebrew 的 `zsh` | 支持 |
+
+| 系统 | 状态 |
+| :------- | :------- |
+| macOS | Apple Silicon 上的 Tahoe，使用系统自带的工具、Homebrew 的 GNU 工具和 Homebrew 的 uutils |
+| Linux | x86_64 和 arm64 上的 Ubuntu 26.04，使用 GNU coreutils、uutils 和 BusyBox |
 
 ## 开发
 
 | 命令 | 运行内容 |
 | :-------- | :------------- |
-| `make test` | bats 测试套件，包括单元测试和集成测试 |
-| `make test-unit` | [`test/lib`](test/lib) 下的单元测试 |
-| `make test-linux` | 在 Ubuntu 容器中运行 bats 测试套件 |
-| `make lint` | ShellCheck、插件专用检查、yamllint、actionlint、jq、markdownlint、checkmake 和 zizmor，要求零问题；zizmor 在 Docker 中运行 |
-| `make coverage` | kcov 行覆盖率，下限 95%，仅 Linux |
+| `make fmt` | 对每个脚本运行 shfmt `-i 2` |
+| `make lint` | shfmt、ShellCheck、mandoc、yamllint 和 actionlint，零告警 |
+| `make test` | 在系统 `sh` 下运行 bats 测试 |
+| `make test-all` | 在每个已安装的 shell 下运行测试，macOS 上包括 bash 和 zsh 的两种构建 |
+| `make test-linux` | 在 Ubuntu 容器中运行测试 |
+| `make coverage` | 在这台 Mac 和 Ubuntu 容器中运行 bashcov，合并后以 100% 为门槛 |
+| `make screens` | 用 VHS 在 tmux 中从真实插件录制上面的界面，在 macOS 上运行 |
+| `make install` | 把命令、man 手册和补全安装到 `PREFIX` 下 |
 
 在 macOS 上，运行 `brew bundle` 会根据 [`Brewfile`](Brewfile) 安装这些目标用到的所有工具。
 
-当本 README 提到代码不读取的选项时，[`test/docs.bats`](test/docs.bats) 会失败。贡献说明见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
+提交遵循 Conventional Commits 格式，直接进入 `main`。`main` 上的 `ci` 通过后，`release.yml` 运行 semantic-release：自上一个标签以来的每个 `feat` 或 `fix` 都会发布新版本，更新版本常量，并把说明写进 [`CHANGELOG.md`](CHANGELOG.md)。
 
 ## 许可证
 
-[MIT](LICENSE)
+[MIT](LICENSE)，copyright Gustavo Franco。
 
 <!-- family:begin -->
 

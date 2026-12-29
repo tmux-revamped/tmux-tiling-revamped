@@ -1,0 +1,6 @@
+#!/bin/sh
+
+[ -n "${TILING_REVAMPED_CORE_LOADED:-}" ] && return 0
+TILING_REVAMPED_CORE_LOADED=1
+
+readonly TILING_REVAMPED_VERSION="3.0.4"

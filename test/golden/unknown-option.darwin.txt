@@ -1,0 +1,3 @@
+$ tiling-revamped --frobnicate
+tiling-revamped: unknown option '--frobnicate'. run 'tiling-revamped help' for usage.
+exit 1

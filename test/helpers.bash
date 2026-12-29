@@ -1,149 +1,68 @@
 #!/usr/bin/env bash
 
-setup_test_environment() {
-  TEST_TMPDIR=$(mktemp -d)
-  export TEST_TMPDIR
-  export TMUX_TEST_MODE=1
+REVAMPED_TESTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REVAMPED_TESTS_LIB="$(cd "${REVAMPED_TESTS_DIR}/../lib" && pwd)"
+export REVAMPED_TEST_COLS=0
 
-  MOCK_OPTS_DIR="${TEST_TMPDIR}/opts"
-  export MOCK_OPTS_DIR
-  mkdir -p "${MOCK_OPTS_DIR}"
-
-  export MOCK_EPOCH=1000000
-
-  unset _TMUX_PLUGIN_CONSTANTS_LOADED
-  unset _TMUX_PLUGIN_HAS_COMMAND_LOADED
-  unset _TMUX_PLUGIN_ERROR_LOGGER_LOADED
-  unset _TMUX_PLUGIN_PLATFORM_LOADED
-  unset _TMUX_PLUGIN_CACHE_LOADED
-  unset _TMUX_PLUGIN_TMUX_OPS_LOADED
-  unset _TMUX_PLUGIN_PUBLISH_LOADED
-  unset _TMUX_PLUGIN_TICKER_LOADED
-  unset _TMUX_PLUGIN_NOTIFY_LOADED
-
-  if declare -f setup_test_environment_local >/dev/null; then
-    setup_test_environment_local
-  fi
+harness_setup() {
+  unset TMUX TMUX_PANE
+  REVAMPED_TEST_TMUX_DIR="$(mktemp -d "${BATS_TEST_TMPDIR:-${TMPDIR:-/tmp}}/tmux-store.XXXXXX")"
+  REVAMPED_TEST_TMUX_LOG="${REVAMPED_TEST_TMUX_DIR}.log"
+  : >"${REVAMPED_TEST_TMUX_LOG}"
+  export REVAMPED_TEST_TMUX_DIR REVAMPED_TEST_TMUX_LOG
+  PATH="${BATS_TEST_TMPDIR}/stubs:${REVAMPED_TESTS_DIR}/bin:${PATH}"
+  export PATH
 }
 
-cleanup_test_environment() {
-  if [ -n "${TEST_TMPDIR:-}" ] && [ -d "${TEST_TMPDIR}" ]; then
-    rm -rf "${TEST_TMPDIR}"
-  fi
+lib_call() {
+  local script="${BATS_TEST_TMPDIR}/lib-call.sh"
+  printf "[ -n \"\${ZSH_VERSION:-}\" ] && emulate sh\\nREVAMPED_LIB=\$1\\nshift\\n. \"\${REVAMPED_LIB}/%s.sh\"\\n\"\$@\"\\n" "$1" >"${script}"
+  shift
+  run ${REVAMPED_TEST_SHELL:-sh} "${script}" "${REVAMPED_TESTS_LIB}" "$@"
 }
 
-_mock_opt_file() {
-  printf '%s/%s' "${MOCK_OPTS_DIR}" "$(printf '%s' "$1" | tr -c 'A-Za-z0-9_.-' '_')"
+lib_run() {
+  local script="${BATS_TEST_TMPDIR}/lib-run.sh"
+  printf "[ -n \"\${ZSH_VERSION:-}\" ] && emulate sh\\nREVAMPED_LIB=%s\\n. \"\${REVAMPED_LIB}/%s.sh\"\\n%s\\n" \
+    "${REVAMPED_TESTS_DIR}/../lib" "$1" "$2" >"${script}"
+  run ${REVAMPED_TEST_SHELL:-sh} "${script}"
 }
 
-tmux() {
-  local verb="$1"
-  shift || true
-  case "${verb}" in
-  set-option)
-    local unset_flag=0
-    local args=()
-    while [ $# -gt 0 ]; do
-      case "$1" in
-      -gqu | -gu | -u) unset_flag=1 ;;
-      -g | -q | -w | -p | -gq | -wq | -pq | -ga | -wqv | -gqv) ;;
-      -t) shift ;;
-      *) args+=("$1") ;;
-      esac
-      shift
-    done
-    local name="${args[0]:-}"
-    [ -z "${name}" ] && return 0
-    local file
-    file="$(_mock_opt_file "${name}")"
-    if [ "${unset_flag}" -eq 1 ]; then
-      rm -f "${file}"
-    else
-      printf '%s' "${args[1]:-}" >"${file}"
-    fi
-    return 0
-    ;;
-  show-option)
-    local name=""
-    while [ $# -gt 0 ]; do
-      case "$1" in
-      -t) shift ;;
-      -*) ;;
-      *) name="$1" ;;
-      esac
-      shift
-    done
-    local file
-    file="$(_mock_opt_file "${name}")"
-    [ -f "${file}" ] && cat "${file}"
-    return 0
-    ;;
-  if-shell)
-    [ "${1:-}" = "-F" ] || return 0
-    _mock_if_option_equals "${2:-}" || return 0
-    _mock_run_commands "${3:-}"
-    return 0
-    ;;
-  *)
-    return 0
-    ;;
-  esac
-}
-
-_mock_if_option_equals() {
-  local open='#{==:#{' name expected file current=""
-  case "${1}" in
-  "${open}"*) ;;
-  *) return 1 ;;
-  esac
-  name="${1#"${open}"}"
-  name="${name%%\}*}"
-  expected="${1#*\},}"
-  expected="${expected%\}}"
-  file="$(_mock_opt_file "${name}")"
-  [ -f "${file}" ] && current="$(cat "${file}")"
-  [ "${current}" = "${expected}" ]
-}
-
-_mock_run_commands() {
-  local rest="${1}" part
-  local -a words
-  while [ -n "${rest}" ]; do
-    part="${rest%% ; *}"
-    if [ "${part}" = "${rest}" ]; then
-      rest=""
-    else
-      rest="${rest#* ; }"
-    fi
-    read -r -a words <<<"${part}"
-    tmux "${words[@]}"
+harness_hide() {
+  local farm="${BATS_TEST_TMPDIR}/farm" dir name
+  mkdir -p "${farm}"
+  ln -s "${REVAMPED_TESTS_DIR}/bin"/* "${farm}/"
+  local IFS=:
+  for dir in ${PATH}; do
+    [[ -d "${dir}" ]] || continue
+    [[ "${dir}" == "${REVAMPED_TESTS_DIR}/bin" ]] && continue
+    ln -s "${dir}"/* "${farm}/" 2>/dev/null || :
   done
+  unset IFS
+  for name in "$@"; do
+    rm -f "${farm:?}/${name}"
+  done
+  PATH="${BATS_TEST_TMPDIR}/stubs:${farm}"
 }
 
-date() {
-  case "$1" in
-  +%s) echo "${MOCK_EPOCH:-1000000}" ;;
-  '+%Y-%m-%d %H:%M:%S') echo "${MOCK_TIMESTAMP:-2026-01-15 14:30:00}" ;;
-  *) command date "$@" ;;
-  esac
+stub_command() {
+  mkdir -p "${BATS_TEST_TMPDIR}/stubs"
+  printf "#!/bin/sh\\n{ set +x; } 2>/dev/null\\nfor a in \"\$@\"; do printf \"%%s\\\\n\" \"\$a\"; done >>\"%s\"\\n" "${BATS_TEST_TMPDIR}/$1.calls" >"${BATS_TEST_TMPDIR}/stubs/$1"
+  chmod +x "${BATS_TEST_TMPDIR}/stubs/$1"
 }
 
-function_exists() {
-  declare -f "$1" >/dev/null
+stub_calls() {
+  cat "${BATS_TEST_TMPDIR}/$1.calls"
 }
 
-variable_exists() {
-  [ -n "${!1:-}" ]
+tmux_answer() {
+  printf '%s' "$2" >"${REVAMPED_TEST_TMUX_DIR}/$(printf '%s' "display.${3:--}.$1" | tr -c 'A-Za-z0-9_.-' '_')"
 }
 
-export -f _mock_opt_file
-export -f _mock_if_option_equals
-export -f _mock_run_commands
-export -f tmux
-export -f date
+count_matching() {
+  awk -v pattern="$1" '$0 ~ pattern { n++ } END { print n + 0 }' "$2"
+}
 
-_HELPERS_LOCAL="$(dirname "${BASH_SOURCE[0]}")/helpers_local.bash"
-if [ -f "${_HELPERS_LOCAL}" ]; then
-  # shellcheck source=/dev/null
-  source "${_HELPERS_LOCAL}"
-fi
+tmux_calls() {
+  cat "${REVAMPED_TEST_TMUX_LOG}"
+}

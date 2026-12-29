@@ -12,285 +12,345 @@
 [![license](https://img.shields.io/github/license/tmux-revamped/tmux-tiling-revamped?style=flat-square&label=license)](LICENSE)
 
 <p align="center">
-  <a href="#機能">機能</a> &nbsp;|&nbsp;
-  <a href="#動作要件">動作要件</a> &nbsp;|&nbsp;
-  <a href="#インストール">インストール</a> &nbsp;|&nbsp;
+  <a href="#クイックスタート">クイックスタート</a> &nbsp;|&nbsp;
   <a href="#使い方">使い方</a> &nbsp;|&nbsp;
-  <a href="#設定">設定</a> &nbsp;|&nbsp;
-  <a href="#キーバインド">キーバインド</a> &nbsp;|&nbsp;
-  <a href="#仕組み">仕組み</a>
+  <a href="#キー">キー</a> &nbsp;|&nbsp;
+  <a href="#オプション">オプション</a> &nbsp;|&nbsp;
+  <a href="#画面">画面</a>
 </p>
 
 </div>
 
-レイアウトが**8**つ。操作が**19**個。既定のキーが**26**個で、すべて`M-`と英大文字の組み合わせであり、tmux標準のキーは1つもありません。取り消しはウィンドウごとに最大**10**段階です。
+<p align="center">
+  <img src="screens/hero.gif" alt="キー操作で dwindle、spiral、main の各レイアウトを適用し、取り消してやり直す tmux" width="800">
+</p>
+
+```console
+$ tiling-revamped info
+Layout:      dwindle
+Panes:       4
+Orientation: brvc (bottom-right, vertical, corner)
+Master:      60%
+BSP split:   50%
+Undo depth:  0
+```
+
+レイアウトは 1 回の処理で計算し、tmux には 1 回の呼び出しで送ります。ペインの追加、終了、サイズ変更の後もレイアウトを保ち、ウィンドウごとに取り消しの履歴を持ちます。
 
 ---
 
-## 機能
+## クイックスタート
 
-このプラグインはウィンドウ内のペインをレイアウトに沿って並べ、ペインの追加、終了、サイズ変更の後もそのレイアウトを保ちます。BSPのレイアウトは、tmuxのレイアウト文字列をbashで計算し、1回の`select-layout`呼び出しで適用します。
+### 前提条件
 
-| レイアウト | 配置 |
-| :------- | :------------ |
-| `dwindle` | 二分空間分割。新しいペインは残りの領域の半分を取り、角に向かって分割していきます |
-| `spiral` | 同じ分割で、深さごとにペインの順序を逆にします |
-| `grid` | tmuxの均等な`tiled`レイアウト |
-| `main-center` | 幅の広い中央のペインと、残りのペインを左右の列に均等に分けたもの |
-| `main-vertical` | 左にマスターペインを幅の`@tiling_revamped_master_ratio`パーセントで置き、右に残りを積みます |
-| `main-horizontal` | 上にマスターペインを高さの同じ割合で置き、下に残りを積みます |
-| `monocle` | フォーカスしたペインを拡大します。同じコマンドをもう一度実行すると元に戻ります |
-| `deck` | すべてのペインを全高にし、同じ幅で横に並べます |
+| ツール | バージョン | 用途 |
+| :------- | :------- | :------- |
+| tmux | 3.2 以降 | 古い tmux では読み込み時にメッセージを出し、何も割り当てません |
+| fzf | 任意 | 各種の選択画面。0.53.0 以降は `--tmux` で開き、古い版はポップアップで動きます。fzf がなければレイアウト選択は gum か番号の一覧を使います |
+| fd | 任意 | プロジェクト起動。なければ `find` を使います |
+| gum | 任意 | 装飾付きの画面。なければすべてのコマンドが素のテキストを出します |
 
-レイアウト以外にも、promote、rotate、flip、circulate、swapなどのペイン操作、名前付きのペインのマーク、スクラッチパッドのポップアップ、保存したプリセット、i3風のワークスペース、fzfのレイアウトピッカー、セッションをまたぐペインジャンパー、フォーカス履歴、ウィンドウごとの取り消しとやり直しがあります。
-
-## 動作要件
-
-| ツール | バージョン | 備考 |
-| :----- | :-------- | :------ |
-| tmux | 3.2以降 | 古いtmuxでは読み込み時にメッセージを出し、何も割り当てません |
-| bash | 4.0以降 | エントリーポイントが連想配列を使います。macOSの`/bin/bash` 3.2ではメッセージを出して何も割り当てないので、`brew install bash`で新しいbashを入れてください |
-| fzf | 任意 | レイアウトピッカー、ペインジャンパー、スワップピッカー、プロジェクトランチャー、名前なしでのマークやプリセットの選択に使います。fzf 0.53.0以降は`--tmux`で開きます。それより古いfzfは`display-popup`の中で動きます |
-| fd | 任意 | プロジェクトの検索が速くなります。なければランチャーは`find`を使います |
-
-CIは、Ubuntu LTSのx86_64とarm64でGNUとuutilsのcoreutilsを使い、macOSのApple Siliconでシステムのツール、GNUのツール、uutilsを使ってテストを実行します。
-
-## インストール
-
-[TPM](https://github.com/tmux-plugins/tpm)を使う場合は、次の行を`~/.tmux.conf`に追加して`prefix + I`を押します。
+### インストール
 
 ```tmux
 set -g @plugin 'tmux-revamped/tmux-tiling-revamped'
 ```
 
-TPMを使わない場合は、リポジトリをクローンし、設定からエントリーポイントを実行します。
+そのあと `prefix + I` を押します。TPM を使わない場合は、リポジトリを clone して `~/.tmux.conf` からエントリーポイントを実行します。
 
 ```bash
 git clone https://github.com/tmux-revamped/tmux-tiling-revamped ~/.tmux/plugins/tmux-tiling-revamped
 ```
 
 ```tmux
-run-shell ~/.tmux/plugins/tmux-tiling-revamped/tmux-tiling-revamped.tmux
+run-shell ~/.tmux/plugins/tmux-tiling-revamped/tiling-revamped.tmux
 ```
 
-ペインをいくつか開いて`prefix + M-D`を押します。プレフィックスの後にAlt、Shift、`d`を押す操作です。ペインがdwindleレイアウトに並び替わり、新しいペインもそこに加わります。
+clone したフォルダで `make install` を実行すると、`tiling-revamped` が `~/.local/bin` に、man ページと補完が `~/.local/share` に入ります。
+
+### 確認
+
+```bash
+~/.tmux/plugins/tmux-tiling-revamped/bin/tiling-revamped doctor
+```
 
 ## 使い方
 
-どのキーも[`src/tiling.sh`](src/tiling.sh)のコマンドを実行します。同じコマンドをシェル、スクリプト、自分のキー割り当てから呼べます。
+どのキーも `tiling-revamped` のコマンドを実行するので、キー、ポップアップ、スクリプトは同じコードに届きます。端末で引数なしに実行するとメニューが出ます。すべてのコマンドと設定は `man tiling-revamped` に書いてあります。
 
 ```bash
-~/.tmux/plugins/tmux-tiling-revamped/src/tiling.sh layout dwindle brvc
-~/.tmux/plugins/tmux-tiling-revamped/src/tiling.sh rotate 180
-~/.tmux/plugins/tmux-tiling-revamped/src/tiling.sh preset save dev
-~/.tmux/plugins/tmux-tiling-revamped/src/tiling.sh help
+tiling-revamped layout dwindle brvc
+tiling-revamped rotate 180
+tiling-revamped preset save dev
+tiling-revamped --split-ratio 70 layout dwindle
 ```
 
-| 分類 | コマンド |
-| :------ | :--------- |
-| レイアウト | `layout dwindle [flags]`、`layout spiral [flags]`、`layout grid`、`layout main-center`、`layout main-vertical`、`layout main-horizontal`、`layout monocle`、`layout deck` |
-| 操作 | `balance`、`equalize`、`rotate [90,180,270]`、`flip [h,v]`、`promote`、`circulate [next,prev]`、`autosplit`、`focus-resize`、`resize-master [grow,shrink]`、`sync`、`swap [U,D,L,R]`、`swap-pick`、`swap-biggest`、`pick`、`cycle [next,prev]`、`undo`、`redo`、`smart-borders`、`pane-jump` |
-| 機能 | `mark <name>`、`unmark [name]`、`jump [name]`、`scratchpad [name] [command]`、`preset save <name>`、`preset apply [name]`、`workspace <N>`、`move-to-workspace <N>`、`back-and-forth`、`project`、`focus-back`、`focus-forward` |
-| 自動化 | `dynamic-layout`、`app-rules`、`focus-record` |
-| 診断 | `info`、`status`、`help-overlay`、`doctor`、`validate [fix]`、`restore-layouts`、`help` |
+| コマンド | 内容 |
+| :------- | :------- |
+| `tiling-revamped layout NAME [FLAGS]` | レイアウトを適用する |
+| `tiling-revamped balance` | 現在のレイアウトの分割を元に戻す |
+| `tiling-revamped equalize` | レイアウトを無視してペインを均等にする |
+| `tiling-revamped rotate [90\|180\|270]` | dwindle か spiral を回転する |
+| `tiling-revamped flip [h\|v]` | dwindle か spiral を反転する |
+| `tiling-revamped promote` | ペインをマスターと入れ替える |
+| `tiling-revamped circulate [next\|prev]` | すべてのペインを 1 つずつずらす |
+| `tiling-revamped autosplit` | 長い辺の方向に分割する |
+| `tiling-revamped focus-resize` | フォーカス中のペインを広げる |
+| `tiling-revamped resize-master [grow\|shrink]` | マスターの大きさを変える |
+| `tiling-revamped sync` | synchronize-panes を切り替える |
+| `tiling-revamped swap [U\|D\|L\|R]` | 隣のペインと入れ替える |
+| `tiling-revamped swap-pick` | fzf で選んだペインと入れ替える |
+| `tiling-revamped swap-biggest` | 最も大きいペインと入れ替える |
+| `tiling-revamped pick` | レイアウト選択 |
+| `tiling-revamped cycle [next\|prev]` | サイクルの次のレイアウト |
+| `tiling-revamped undo` | 前のレイアウト |
+| `tiling-revamped redo` | 取り消したレイアウト |
+| `tiling-revamped smart-borders` | 1 枚だけのペインの枠を隠す |
+| `tiling-revamped pane-jump` | 全セッションの任意のペインへ移動する |
+| `tiling-revamped mark NAME` | ペインに名前を付ける |
+| `tiling-revamped unmark [NAME]` | 名前を外す |
+| `tiling-revamped jump [NAME]` | 名前を付けたペインへ移動する |
+| `tiling-revamped scratchpad [NAME] [COMMAND]` | 専用セッションを持つポップアップ |
+| `tiling-revamped preset save\|apply [NAME]` | プリセットを保存または適用する |
+| `tiling-revamped workspace N` | ウィンドウ N へ移り、なければ作る |
+| `tiling-revamped move-to-workspace N` | ペインをウィンドウ N へ移す |
+| `tiling-revamped back-and-forth` | 直前に離れたウィンドウへ戻る |
+| `tiling-revamped project` | プロジェクトを新しいウィンドウで開く |
+| `tiling-revamped focus-back` | 前にフォーカスしたペイン |
+| `tiling-revamped focus-forward` | 後にフォーカスしたペイン |
+| `tiling-revamped dynamic-layout` | ペイン数に応じたレイアウト |
+| `tiling-revamped app-rules` | ペインのコマンドに応じて処理する |
+| `tiling-revamped focus-record` | フォーカス中のペインを記録する |
+| `tiling-revamped restore-layouts` | 全ウィンドウの保存済みレイアウトを適用する |
+| `tiling-revamped info [--json]` | このウィンドウのレイアウト状態 |
+| `tiling-revamped status` | 記号付きのレイアウト名、スクリプト向け |
+| `tiling-revamped validate [fix]` | 保存されたレイアウトを確認する |
+| `tiling-revamped help-overlay` | キーの一覧をポップアップで表示する |
+| `tiling-revamped apply` | キーとフックを登録する |
+| `tiling-revamped doctor` | 依存ツールを 1 行ずつ表示する |
+| `tiling-revamped version` | バージョンと tmux のバージョン |
+| `tiling-revamped help` | ヘルプ |
 
-### BSPの向き
+## レイアウト
 
-`dwindle`と`spiral`は4文字のフラグ文字列を受け取り、組み合わせは全部で16通りです。既定は`brvc`です。
+| レイアウト | 配置 |
+| :------- | :------- |
+| `dwindle` | 二分割の繰り返し。新しいペインは残りの半分を使い、角に向かって並びます |
+| `spiral` | 同じ分割で、深さごとにペインの順番を逆にします |
+| `grid` | tmux の均等な `tiled` レイアウト |
+| `main-center` | 中央の広いペインを左右の列が挟みます |
+| `main-vertical` | 左に幅 `@tiling_revamped_master_ratio` パーセントのマスター |
+| `main-horizontal` | 上に同じ割合の高さのマスター |
+| `monocle` | フォーカス中のペインを拡大し、もう一度実行すると戻します |
+| `deck` | すべてのペインを全高で横に並べます |
 
-| 位置 | 値 | 意味 |
-| :--------- | :------- | :-------- |
-| 1 | `t`、`b` | 上か下に向かって分割 |
-| 2 | `l`、`r` | 左か右に向かって分割 |
-| 3 | `h`、`v` | 最初の分割が水平か垂直か |
-| 4 | `c`、`s` | 角、つまりdwindleか、spiralか |
+`dwindle` と `spiral` は 4 文字のフラグを取ります。既定は `brvc` です。ペインが向かう角を `t` か `b` と `l` か `r` で、最初の分割を `h` か `v` で、dwindle を `c`、spiral を `s` で指定します。
 
-`@tiling_revamped_split_ratio`は最初の分割を20から80パーセントの範囲で設定し、ウルトラワイドの画面で役立ちます。
+## キー
 
-### 自動レイアウト
+既定のキーはすべて `prefix` のあとに `M-` と英大文字です。tmux 標準では未使用の範囲で、ファミリーがこのプラグインに割り当てています。各キーには `@tiling_revamped_key_<action>` があります。`off` か `none` は何も割り当てず、空の値は既定値を意味します。
 
-`@tiling_revamped_auto_apply`が既定の`1`なら、分割、終了、プロセス終了、サイズ変更のフックがウィンドウのレイアウトを適用し直します。`set -w`で設定する`@tiling_revamped_enabled`で、ウィンドウごとにこれを有効または無効にできます。
-
-`@tiling_revamped_dynamic_layout`はペインの数からレイアウトを選びます。`1:monocle 2:main-vertical 3:dwindle 5:grid`なら、ペインが4つのウィンドウはdwindleになります。
-
-`@tiling_revamped_app_rules`には、新しいペインのコマンドにグロブとして照合する、改行区切りの`pattern:action`規則を書きます。最初に一致したものが使われます。`master`はそのペインをマスターにし、`float`と`scratchpad`はペインのオプションで印を付けます。
-
-### ステータスライン
-
-現在のレイアウト名はウィンドウのオプション`@tiling_revamped_layout`にあります。
-
-```tmux
-set -g status-right '#{@tiling_revamped_layout} | %H:%M'
-```
-
-`src/tiling.sh status`は、8つのレイアウトそれぞれのグリフを付けて名前を表示します。
-
-### ワークスペースとナビゲーション
-
-これらはルートテーブルにAltのキーを割り当てるので、次の両方のオプションを`1`にする必要があります。
-
-```tmux
-set -g @tiling_revamped_alt_keys '1'
-set -g @tiling_revamped_workspaces '1'
-```
-
-`M-1`から`M-9`はその番号のウィンドウに切り替え、なければ作成します。`M-0`はウィンドウ10に移ります。Altとシフトした数字の組み合わせは、ペインをそのウィンドウに移します。`@tiling_revamped_shiftnum`にはキーボード配列に合わせたシフト後の文字を並べ、既定は`!@#$%^&*()`です。`M-Tab`は直前のウィンドウに戻ります。
-
-`@tiling_revamped_navigator '1'`はルートテーブルに`M-h`、`M-j`、`M-k`、`M-l`を割り当ててペイン間を移動し、ペインでvim、neovim、fzfが動いているときはキーをそのまま渡します。
-
-## 設定
-
-| オプション | 既定値 | 意味 |
-| :------- | :-------- | :-------- |
-| `@tiling_revamped_auto_apply` | `1` | ペインの追加、削除、サイズ変更でレイアウトを適用し直す |
-| `@tiling_revamped_enabled` | 空 | ウィンドウのオプション。`1`ならそのウィンドウで適用し直し、それ以外の値なら適用しない |
-| `@tiling_revamped_dynamic_layout` | 空 | 空白区切りの`count:layout`の組 |
-| `@tiling_revamped_app_rules` | 空 | 改行区切りの`pattern:action`規則 |
-| `@tiling_revamped_default_layout` | 空 | 新しいウィンドウすべてに適用するレイアウト |
-| `@tiling_revamped_default_orientation` | `brvc` | ウィンドウにフラグがないときのBSPのフラグ |
-| `@tiling_revamped_split_ratio` | `50` | BSPの最初の分割、20から80 |
-| `@tiling_revamped_master_ratio` | `60` | main-verticalとmain-horizontalのマスターの大きさ、20から90 |
-| `@tiling_revamped_main_center_ratio` | `60` | main-centerの中央の幅、20から90 |
-| `@tiling_revamped_resize_step` | `5` | マスターを大きくまたは小さくする1回あたりのパーセント |
-| `@tiling_revamped_focus_resize` | `0` | `1`でフォーカスしたペインを大きくする |
-| `@tiling_revamped_focus_ratio` | `62` | フォーカスしたペインの大きさ、パーセント |
-| `@tiling_revamped_focus_history` | `0` | `1`で戻る、進むのキーのためにフォーカスを記録 |
-| `@tiling_revamped_focus_max` | `20` | ウィンドウごとの履歴の件数、2から500 |
-| `@tiling_revamped_cycle_layouts` | `dwindle spiral grid main-vertical main-horizontal main-center monocle deck` | 切り替えの順序 |
-| `@tiling_revamped_alt_keys` | `0` | `1`でプレフィックスの後ではなく、ルートテーブルにAltでキーを割り当てる |
-| `@tiling_revamped_navigator` | `0` | `1`でvimを考慮した`M-h`、`M-j`、`M-k`、`M-l`を割り当てる |
-| `@tiling_revamped_workspaces` | `0` | `1`で`@tiling_revamped_alt_keys`と合わせてワークスペースのキーを割り当てる |
-| `@tiling_revamped_shiftnum` | `!@#$%^&*()` | Shiftと1から0で入力される文字 |
-| `@tiling_revamped_project_dir` | 空 | プロジェクトランチャーの起点 |
-| `@tiling_revamped_project_depth` | `1` | プロジェクトを探すディレクトリの深さ |
-| `@tiling_revamped_scratch_width` | `80%` | スクラッチパッドのポップアップの幅 |
-| `@tiling_revamped_scratch_height` | `75%` | スクラッチパッドのポップアップの高さ |
-| `@tiling_revamped_pick_width` | `60%` | レイアウトピッカーの幅 |
-| `@tiling_revamped_pick_height` | `40%` | レイアウトピッカーの高さ |
-| `@tiling_revamped_pick_preview_width` | `60%` | レイアウトピッカーのプレビューの幅 |
-| `@tiling_revamped_jump_width` | `70%` | ペインジャンパーの幅 |
-| `@tiling_revamped_jump_height` | `60%` | ペインジャンパーの高さ |
-| `@tiling_revamped_jump_preview_width` | `60%` | ペインジャンパーのプレビューの幅 |
-| `@tiling_revamped_help_width` | `50%` | ヘルプオーバーレイの幅 |
-| `@tiling_revamped_help_height` | `60%` | ヘルプオーバーレイの高さ |
-| `@tiling_revamped_smart_borders` | `0` | `1`でペインが1つの間はペインの境界を隠す |
-| `@tiling_revamped_border_status` | `top` | 2つ目のペインができたときに戻す`pane-border-status` |
-| `@tiling_revamped_warn_conflicts` | `1` | `0`で読み込み時のキー衝突のメッセージを出さない |
-| `@tiling_revamped_enable_logging` | `0` | `1`でエラーを`~/.tmux/tiling-revamped-logs/tiling-revamped.log`に書き込む |
-
-### 内部状態
-
-これらのオプションはプラグインが管理します。設定しないでください。ただしプリセットは、同じ形式で手で書いてもかまいません。
-
-| オプション | スコープ | 保持する内容 |
-| :------- | :------ | :------ |
-| `@tiling_revamped_layout` | window | 現在のレイアウト名 |
-| `@tiling_revamped_orientation` | window | BSPのフラグ |
-| `@tiling_revamped_layout_history` | window | 取り消しのスタック、最大10件 |
-| `@tiling_revamped_layout_redo` | window | やり直しのスタック |
-| `@tiling_revamped_monocle_prev_layout` | window | monocleを解除したときに戻すレイアウト |
-| `@tiling_revamped_applying` | window | レイアウトの適用を始めた秒。フックはその間の並べ直しを飛ばします。10秒を過ぎると無視します |
-| `@tiling_revamped_focus_stack` | window | フォーカスしたペインのID、古い順 |
-| `@tiling_revamped_focus_pos` | window | フォーカスのスタック内の位置 |
-| `@tiling_revamped_focus_nav` | window | 戻る、進むの移動中は`1`で、その移動を記録しません |
-| `@tiling_revamped_mark` | pane | ペインのマーク名 |
-| `@tiling_revamped_float` | pane | アプリの規則で`float`の印を付けたペインでは`1` |
-| `@tiling_revamped_scratchpad` | pane | アプリの規則で`scratchpad`の印を付けたペインでは`1` |
-| `@tiling_revamped_marks` | global | すべての`name:pane`のマーク |
-| `@tiling_revamped_last_window` | global | 最後に離れたウィンドウ。`M-Tab`で使います |
-| `@tiling_revamped_bindings` | global | 各機能と、衝突の解決後にそれが持つキー |
-| `@tiling_revamped_conflicts` | global | 読み込み時に解決したすべてのキー衝突 |
-| `@tiling_revamped_preset_<name>` | global | `layout:flags:ratio`形式のプリセット。例: `dwindle:brvc:60` |
-
-## キーバインド
-
-既定のキーはすべて、`prefix`の後に`M-`と英大文字を押すものです。この範囲はtmux標準では割り当てがなく、tmux-revampedファミリーがこのプラグインのために確保しています。各キーには`@tiling_revamped_key_<action>`のオプションがあり、空文字列にすると割り当てを外せます。
-
-| キー | 動作 | オプション |
-| :---- | :------- | :------- |
-| `M-A` | 長い方の軸に沿って分割 | `@tiling_revamped_key_autotile` |
-| `M-B` | レイアウト内でペインを均す | `@tiling_revamped_key_balance` |
-| `M-C` | ペインを循環 | `@tiling_revamped_key_circulate` |
-| `M-D` | dwindleレイアウト | `@tiling_revamped_key_dwindle` |
-| `M-E` | ペインを均等にする | `@tiling_revamped_key_equalize` |
-| `M-F` | レイアウトを反転 | `@tiling_revamped_key_flip` |
-| `M-G` | マスターペインを大きくする | `@tiling_revamped_key_master_grow` |
-| `M-H` | main-horizontalレイアウト | `@tiling_revamped_key_main_horizontal` |
-| `M-I` | ヘルプオーバーレイ | `@tiling_revamped_key_help` |
-| `M-J` | マークしたペインに移動 | `@tiling_revamped_key_jump` |
-| `M-K` | 名前を尋ねてペインにマーク | `@tiling_revamped_key_mark` |
-| `M-L` | レイアウトピッカー | `@tiling_revamped_key_pick_layout` |
-| `M-M` | ペインをマスターにする | `@tiling_revamped_key_promote` |
-| `M-N` | 履歴でフォーカスを進める | `@tiling_revamped_key_focus_forward` |
-| `M-O` | レイアウトを切り替え | `@tiling_revamped_key_cycle` |
-| `M-P` | 履歴でフォーカスを戻す | `@tiling_revamped_key_focus_back` |
-| `M-Q` | 任意のセッションの任意のペインに移動 | `@tiling_revamped_key_pane_jump` |
-| `M-R` | レイアウトを回転 | `@tiling_revamped_key_rotate` |
-| `M-S` | spiralレイアウト | `@tiling_revamped_key_spiral` |
-| `M-T` | スクラッチパッドのポップアップ | `@tiling_revamped_key_scratchpad` |
-| `M-U` | 最後のレイアウト変更を取り消す | `@tiling_revamped_key_undo` |
-| `M-V` | main-verticalレイアウト | `@tiling_revamped_key_main_vertical` |
-| `M-W` | 最も大きいペインと入れ替え | `@tiling_revamped_key_swap_biggest` |
-| `M-X` | マスターペインを小さくする | `@tiling_revamped_key_master_shrink` |
-| `M-Y` | ペインの同期を切り替え | `@tiling_revamped_key_sync` |
+| キー | 操作 | オプション |
+| :------- | :------- | :------- |
+| `M-A` | 長い辺の方向に分割 | `@tiling_revamped_key_autotile` |
+| `M-B` | バランス | `@tiling_revamped_key_balance` |
+| `M-C` | 循環 | `@tiling_revamped_key_circulate` |
+| `M-D` | dwindle | `@tiling_revamped_key_dwindle` |
+| `M-E` | 均等化 | `@tiling_revamped_key_equalize` |
+| `M-F` | 反転 | `@tiling_revamped_key_flip` |
+| `M-G` | マスターを広げる | `@tiling_revamped_key_master_grow` |
+| `M-H` | main-horizontal | `@tiling_revamped_key_main_horizontal` |
+| `M-I` | キー一覧 | `@tiling_revamped_key_help` |
+| `M-J` | マークへ移動 | `@tiling_revamped_key_jump` |
+| `M-K` | マークを付ける | `@tiling_revamped_key_mark` |
+| `M-L` | レイアウト選択 | `@tiling_revamped_key_pick_layout` |
+| `M-M` | マスターへ昇格 | `@tiling_revamped_key_promote` |
+| `M-N` | フォーカスを進める | `@tiling_revamped_key_focus_forward` |
+| `M-O` | レイアウトを順に切り替え | `@tiling_revamped_key_cycle` |
+| `M-P` | フォーカスを戻す | `@tiling_revamped_key_focus_back` |
+| `M-Q` | 任意のペインへ移動 | `@tiling_revamped_key_pane_jump` |
+| `M-R` | 回転 | `@tiling_revamped_key_rotate` |
+| `M-S` | spiral | `@tiling_revamped_key_spiral` |
+| `M-T` | スクラッチパッド | `@tiling_revamped_key_scratchpad` |
+| `M-U` | 取り消し | `@tiling_revamped_key_undo` |
+| `M-V` | main-vertical | `@tiling_revamped_key_main_vertical` |
+| `M-W` | 最大のペインと入れ替え | `@tiling_revamped_key_swap_biggest` |
+| `M-X` | マスターを縮める | `@tiling_revamped_key_master_shrink` |
+| `M-Y` | ペインの同期 | `@tiling_revamped_key_sync` |
 | `M-Z` | やり直し | `@tiling_revamped_key_redo` |
 
-既定で割り当てないもの: 方向を指定する入れ替えの`@tiling_revamped_key_swap_up`、`@tiling_revamped_key_swap_down`、`@tiling_revamped_key_swap_left`、`@tiling_revamped_key_swap_right`。プロジェクトランチャーの`@tiling_revamped_key_project`で、これには`@tiling_revamped_project_dir`も必要です。そして`@tiling_revamped_key_pick_layout_alt`で、Altとそのキーをルートテーブルでレイアウトピッカーに割り当て、vimやfzfの中ではキーをそのまま渡します。`@tiling_revamped_key_back_and_forth`は`Tab`で、ワークスペースモードでのみ`M-Tab`として有効です。
+設定するまで未割り当て: `@tiling_revamped_key_swap_up`、`@tiling_revamped_key_swap_down`、`@tiling_revamped_key_swap_left`、`@tiling_revamped_key_swap_right`、`@tiling_revamped_key_project`（`@tiling_revamped_project_dir` も必要）、`@tiling_revamped_key_pick_layout_alt`（root テーブルの Alt キーで選択画面を開き、vim や fzf の中ではキーをそのまま渡します）。`@tiling_revamped_key_back_and_forth` は `Tab` で、ワークスペースモードで `M-Tab` になります。2 つの操作が同じキーになると、自分で設定したキーが優先され、衝突を知らせます。自分で割り当て済みの既定キーは変更せず、`doctor` が報告します。
 
-3.0.0より前の既定は、dwindleの`d`のような単独のキーで、その多くはtmux標準のキーでした。[`CHANGELOG.md`](CHANGELOG.md)に、古いキーと新しいキーの対応がすべて載っています。古いキーを使い続けるには、そのオプションを設定します。
+## オプション
 
-```tmux
-set -g @tiling_revamped_key_dwindle 'd'
-```
+どのオプションも、`--split-ratio 60` のようなコマンドオプションと、`TILING_REVAMPED_SPLIT_RATIO` のような環境変数でも指定できます。コマンドラインが環境変数より、環境変数が tmux オプションより優先されます。知らない値を持つ設定は `doctor` が示します。
 
-2つの動作が同じキーになった場合は、自分で設定したキーが既定のキーに勝ち、負けた動作は割り当てなしのままになります。プラグインは読み込み時に衝突を報告し、`@tiling_revamped_conflicts`に保存します。`@tiling_revamped_alt_keys '1'`のときは、`M-`で始まるキーはそのままルートテーブルに割り当てるので既定のキーはプレフィックスなしで使え、`d`のような単独のキーは`M-d`として割り当てます。
+| tmux オプション | 既定値 | 意味 |
+| :------- | :------- | :------- |
+| `@tiling_revamped_auto_apply` | `1` | ペインが変わったらレイアウトを適用し直す |
+| `@tiling_revamped_enabled` | 空 | ウィンドウオプション。`1` ならそのウィンドウで適用し、他の値ならしない |
+| `@tiling_revamped_dynamic_layout` | 空 | 空白区切りの `count:layout` の組 |
+| `@tiling_revamped_app_rules` | 空 | 改行区切りの `pattern:action` ルール |
+| `@tiling_revamped_default_layout` | 空 | 新しいウィンドウのレイアウト |
+| `@tiling_revamped_default_orientation` | `brvc` | フラグのないウィンドウの BSP フラグ |
+| `@tiling_revamped_split_ratio` | `50` | BSP の最初の分割、20 から 80 |
+| `@tiling_revamped_master_ratio` | `60` | マスターの大きさ、20 から 90 |
+| `@tiling_revamped_main_center_ratio` | `60` | 中央の幅、20 から 90 |
+| `@tiling_revamped_resize_step` | `5` | 1 回の拡大縮小のパーセント、1 から 20 |
+| `@tiling_revamped_focus_resize` | `0` | `1` でフォーカス中のペインを広げる |
+| `@tiling_revamped_focus_ratio` | `62` | その大きさ、10 から 90 |
+| `@tiling_revamped_focus_history` | `0` | `1` でフォーカスを記録する |
+| `@tiling_revamped_focus_max` | `20` | 履歴の件数、2 から 500 |
+| `@tiling_revamped_cycle_layouts` | `dwindle spiral grid main-vertical main-horizontal main-center monocle deck` | 切り替えの順番 |
+| `@tiling_revamped_alt_keys` | `0` | `1` で root テーブルに Alt で割り当てる |
+| `@tiling_revamped_navigator` | `0` | `1` で vim を考慮した `M-h`、`M-j`、`M-k`、`M-l` |
+| `@tiling_revamped_workspaces` | `0` | `1` で `alt_keys` と併せて `M-0` から `M-9` |
+| `@tiling_revamped_shiftnum` | `!@#$%^&*()` | Shift と 1 から 0 の文字 |
+| `@tiling_revamped_project_dir` | 空 | プロジェクト起動の基点 |
+| `@tiling_revamped_project_depth` | `1` | 検索するフォルダの深さ |
+| `@tiling_revamped_scratch_width` | `80%` | スクラッチパッドの幅 |
+| `@tiling_revamped_scratch_height` | `75%` | スクラッチパッドの高さ |
+| `@tiling_revamped_pick_width` | `60%` | 選択画面の幅 |
+| `@tiling_revamped_pick_height` | `40%` | 選択画面の高さ |
+| `@tiling_revamped_pick_preview_width` | `60%` | 選択画面のプレビュー幅 |
+| `@tiling_revamped_jump_width` | `70%` | ペイン移動の幅 |
+| `@tiling_revamped_jump_height` | `60%` | ペイン移動の高さ |
+| `@tiling_revamped_jump_preview_width` | `60%` | ペイン移動のプレビュー幅 |
+| `@tiling_revamped_help_width` | `50%` | キー一覧の幅 |
+| `@tiling_revamped_help_height` | `60%` | キー一覧の高さ |
+| `@tiling_revamped_smart_borders` | `0` | `1` で 1 枚だけのペインの枠を隠す |
+| `@tiling_revamped_border_status` | `top` | 戻す枠の表示位置 |
+| `@tiling_revamped_warn_conflicts` | `1` | `0` でキーの衝突の通知を止める |
+| `@tiling_revamped_enable_logging` | `0` | `1` でエラーを `~/.tmux/tiling-revamped-logs/` に記録する |
 
-`M-I`は、レイアウト、ペイン、マーク、スクラッチパッド、取り消し、ペインジャンパー、フォーカス履歴のキーを、衝突の解決後に持つキーとともに一覧するポップアップを開きます。
+## 自動化
 
-## 仕組み
+`auto_apply` が有効なら、分割、終了、サイズ変更のフックがウィンドウのレイアウトを適用し直します。`@tiling_revamped_dynamic_layout '1:monocle 2:main-vertical 3:dwindle'` はペイン数からレイアウトを選びます。`@tiling_revamped_app_rules` は新しいペインのコマンドをグロブで照合し、最初の一致が有効です。`master` は昇格し、`float` と `scratchpad` はタグを付けます。`@revamped_theme` はファミリー全体のテーマです。レイアウト名はウィンドウオプション `@tiling_revamped_layout` にあり、ステータスラインで使えます。`restore-layouts` はセッション復元の後に全レイアウトを適用します。マークは `@tiling_revamped_marks`、プリセットは `@tiling_revamped_preset_<name>` に `layout:flags:ratio` の形で、割り当てたキーと衝突は `@tiling_revamped_bindings` と `@tiling_revamped_conflicts` にあります。
+
+`alt_keys` と `workspaces` が有効なら、`M-1` から `M-9` と `M-0` でウィンドウ 1 から 10 へ移り、Alt と Shift を付けた数字でペインを移し、`M-Tab` で戻ります。
 
 ```mermaid
 graph LR
-    Key[キー割り当て] --> Dispatch[src/tiling.sh]
-    Hook[tmux のフック] --> Dispatch
-    Dispatch --> Layouts[レイアウト]
-    Dispatch --> Ops[操作]
-    Dispatch --> Features[機能]
-    Layouts --> Tmux[tmux のコマンド]
-    Ops --> Tmux
-    Features --> Tmux
-    Tmux --> State[(tmux のユーザーオプション)]
+    Key[key binding] --> Tool[bin/tiling-revamped]
+    Hook[tmux hook] --> Tool
+    Tool --> Lib[lib]
+    Lib --> Tmux[one tmux call]
+    Tmux --> State[(tmux user options)]
 ```
 
-[`tmux-tiling-revamped.tmux`](tmux-tiling-revamped.tmux)は、bashとtmuxのバージョンを確認し、すべてのキー割り当てを登録簿に集め、衝突を解決し、割り当てを書き込み、必要なオプションのためにフックを設定します。状態はウィンドウ、ペイン、グローバルのスコープのtmuxユーザーオプションに置き、一時ファイルは使いません。
+## 画面
 
-BSPのレイアウトは3つの手順で適用します。
+<details>
+<summary>すべての画面。<code>make screens</code> で本物の tmux の中で録画し、キーはステータス行に表示されます</summary>
+<br>
 
-1. `_bsp_build`がウィンドウを二分木に分けます。フラグが各分割の向きを決め、`@tiling_revamped_split_ratio`が最初の分割を決めます。結果は`200x50,0,0{100x50,0,0,0,100x50,101,0[...]}`のようなtmuxのレイアウト文字列です。
-2. `_layout_checksum`が、tmuxがカスタムレイアウトの先頭に求める16ビットのチェックサムを計算します。
-3. 1回の`select-layout`呼び出しですべてのペインを配置します。spiralでは、その後`_bsp_fix_pane_order`がペインをspiralの位置に入れ替えます。
+<table>
+<tr>
+<td width="50%" valign="top"><img src="screens/dwindle.png" alt="tiling-revamped: dwindle"><br><sub><code>dwindle</code>、<code>layouts.tape</code> より</sub></td>
+<td width="50%" valign="top"><img src="screens/spiral.png" alt="tiling-revamped: spiral"><br><sub><code>spiral</code>、<code>layouts.tape</code> より</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/grid.png" alt="tiling-revamped: grid"><br><sub><code>grid</code>、<code>layouts.tape</code> より</sub></td>
+<td width="50%" valign="top"><img src="screens/main-vertical.png" alt="tiling-revamped: main-vertical"><br><sub><code>main-vertical</code>、<code>layouts.tape</code> より</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/main-horizontal.png" alt="tiling-revamped: main-horizontal"><br><sub><code>main-horizontal</code>、<code>layouts.tape</code> より</sub></td>
+<td width="50%" valign="top"><img src="screens/main-center.png" alt="tiling-revamped: main-center"><br><sub><code>main-center</code>、<code>layouts.tape</code> より</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/monocle.png" alt="tiling-revamped: monocle"><br><sub><code>monocle</code>、<code>layouts.tape</code> より</sub></td>
+<td width="50%" valign="top"><img src="screens/deck.png" alt="tiling-revamped: deck"><br><sub><code>deck</code>、<code>layouts.tape</code> より</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/rotate.png" alt="tiling-revamped: rotate"><br><sub><code>rotate</code>、<code>operations.tape</code> より</sub></td>
+<td width="50%" valign="top"><img src="screens/flip.png" alt="tiling-revamped: flip"><br><sub><code>flip</code>、<code>operations.tape</code> より</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/resize.png" alt="tiling-revamped: resize"><br><sub><code>resize</code>、<code>operations.tape</code> より</sub></td>
+<td width="50%" valign="top"><img src="screens/sync.png" alt="tiling-revamped: sync"><br><sub><code>sync</code>、<code>operations.tape</code> より</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/undo.png" alt="tiling-revamped: undo"><br><sub><code>undo</code>、<code>operations.tape</code> より</sub></td>
+<td width="50%" valign="top"><img src="screens/redo.png" alt="tiling-revamped: redo"><br><sub><code>redo</code>、<code>operations.tape</code> より</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/cycle.png" alt="tiling-revamped: cycle"><br><sub><code>cycle</code>、<code>operations.tape</code> より</sub></td>
+<td width="50%" valign="top"><img src="screens/mark.png" alt="tiling-revamped: mark"><br><sub><code>mark</code>、<code>features.tape</code> より</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/jump.png" alt="tiling-revamped: jump"><br><sub><code>jump</code>、<code>features.tape</code> より</sub></td>
+<td width="50%" valign="top"><img src="screens/scratchpad.png" alt="tiling-revamped: scratchpad"><br><sub><code>scratchpad</code>、<code>features.tape</code> より</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/picker.png" alt="tiling-revamped: picker"><br><sub><code>picker</code>、<code>features.tape</code> より</sub></td>
+<td width="50%" valign="top"><img src="screens/help-overlay.png" alt="tiling-revamped: help-overlay"><br><sub><code>help-overlay</code>、<code>features.tape</code> より</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/pane-jump.png" alt="tiling-revamped: pane-jump"><br><sub><code>pane-jump</code>、<code>features.tape</code> より</sub></td>
+<td width="50%" valign="top"><img src="screens/project.png" alt="tiling-revamped: project"><br><sub><code>project</code>、<code>features.tape</code> より</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/swap-pick.png" alt="tiling-revamped: swap-pick"><br><sub><code>swap-pick</code>、<code>stills.tape</code> より</sub></td>
+<td width="50%" valign="top"><img src="screens/info.png" alt="tiling-revamped: info"><br><sub><code>info</code>、<code>stills.tape</code> より</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/json.png" alt="tiling-revamped: json"><br><sub><code>json</code>、<code>stills.tape</code> より</sub></td>
+<td width="50%" valign="top"><img src="screens/status.png" alt="tiling-revamped: status"><br><sub><code>status</code>、<code>stills.tape</code> より</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/doctor.png" alt="tiling-revamped: doctor"><br><sub><code>doctor</code>、<code>stills.tape</code> より</sub></td>
+<td width="50%" valign="top"><img src="screens/version.png" alt="tiling-revamped: version"><br><sub><code>version</code>、<code>stills.tape</code> より</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/error.png" alt="tiling-revamped: error"><br><sub><code>error</code>、<code>stills.tape</code> より</sub></td>
+<td width="50%" valign="top"><img src="screens/menu.png" alt="tiling-revamped: menu"><br><sub><code>menu</code>、<code>stills.tape</code> より</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/dynamic.png" alt="tiling-revamped: dynamic"><br><sub><code>dynamic</code>、<code>options.tape</code> より</sub></td>
+<td width="50%" valign="top"><img src="screens/workspaces.png" alt="tiling-revamped: workspaces"><br><sub><code>workspaces</code>、<code>options.tape</code> より</sub></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="screens/themes.png" alt="tiling-revamped: themes"><br><sub><code>themes</code>、<code>themes.tape</code> より</sub></td>
+<td width="50%" valign="top"><img src="screens/help.png" alt="tiling-revamped: help"><br><sub><code>help</code>、<code>help.tape</code> より</sub></td>
+</tr>
+</table>
 
-フックは発生したウィンドウを渡すので、バックグラウンドのウィンドウのフックが、見ているウィンドウを並べ直すことはありません。レイアウトの適用中は、`@tiling_revamped_applying`がフックによる再度の並べ直しを止めます。
+</details>
 
-`doctor`は環境を確認します。`info`はウィンドウのレイアウトの状態を表示します。`validate`はペインが1つしかないのにレイアウトが記録されたウィンドウで失敗し、`validate fix`はその記録を消します。`restore-layouts`はすべてのセッションの各ウィンドウに保存したレイアウトを適用し直すもので、tmux-resurrectでセッションを戻した後に使います。
+## 移植性
+
+プラグインは POSIX `sh` です。CI は下の各行ですべてのテストを実行します。
+
+| シェル | 状態 |
+| :------ | :------- |
+| `dash`、macOS の `/bin/sh` | 対応 |
+| `bash` 3.2 と 5.x、システムの `zsh` と Homebrew の `zsh` | 対応 |
+
+| システム | 状態 |
+| :------- | :------- |
+| macOS | Apple Silicon の Tahoe。付属のツール、Homebrew の GNU ツール、Homebrew の uutils で確認 |
+| Linux | x86_64 と arm64 の Ubuntu 26.04。GNU coreutils、uutils、BusyBox で確認 |
 
 ## 開発
 
-| コマンド | 実行するもの |
+| コマンド | 実行内容 |
 | :-------- | :------------- |
-| `make test` | batsのテストスイート、単体と結合 |
-| `make test-unit` | [`test/lib`](test/lib)配下の単体テスト |
-| `make test-linux` | Ubuntuコンテナ内でのbatsテストスイート |
-| `make lint` | ShellCheck、プラグイン固有の検査、yamllint、actionlint、jq、markdownlint、checkmake、zizmorを指摘ゼロで実行。zizmorはDockerで動作 |
-| `make coverage` | 下限95パーセントのkcovによる行カバレッジ、Linuxのみ |
+| `make fmt` | すべてのスクリプトに shfmt `-i 2` をかけます |
+| `make lint` | shfmt、ShellCheck、mandoc、yamllint、actionlint を、指摘ゼロで通します |
+| `make test` | システムの `sh` で bats のテスト |
+| `make test-all` | インストール済みのすべてのシェルでテスト。macOS では bash と zsh の両方のビルドを含みます |
+| `make test-linux` | Ubuntu のコンテナでテスト |
+| `make coverage` | この Mac と Ubuntu のコンテナで bashcov を実行し、合算して 100 パーセントで判定します |
+| `make screens` | 上の画面を、本物のプラグインから tmux の中で VHS で録画します。macOS で実行します |
+| `make install` | コマンド、manページ、補完を `PREFIX` の下に置きます |
 
 macOS では、`brew bundle` を実行すると、これらのターゲットが使うツールがすべて [`Brewfile`](Brewfile) からインストールされます。
 
-[`test/docs.bats`](test/docs.bats)は、コードが読まないオプションがこのREADMEに書かれていると失敗します。貢献の手引きは[`CONTRIBUTING.md`](CONTRIBUTING.md)にあります。
+コミットは Conventional Commits の形式に従い、そのまま `main` に入ります。`main` で `ci` が成功すると、`release.yml` が semantic-release を実行します。前回のタグ以降に `feat` か `fix` があればリリースを公開し、バージョン定数を更新し、変更内容を [`CHANGELOG.md`](CHANGELOG.md) に追加します。
 
 ## ライセンス
 
-[MIT](LICENSE)
+[MIT](LICENSE)、copyright Gustavo Franco。
 
 <!-- family:begin -->
 

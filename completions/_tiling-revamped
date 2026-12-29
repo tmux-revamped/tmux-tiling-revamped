@@ -1,0 +1,128 @@
+#compdef tiling-revamped
+
+_tiling_revamped() {
+  local -a commands
+  commands=(
+    'layout:dwindle, spiral, grid, main-vertical, main-horizontal, main-center, monocle or deck'
+    'balance:reset the splits of the layout'
+    'equalize:even the panes, ignoring the layout'
+    'rotate:turn a dwindle or spiral layout'
+    'flip:mirror a dwindle or spiral layout'
+    'promote:swap the pane with the master'
+    'circulate:shift every pane one place'
+    'autosplit:split along the longer side'
+    'focus-resize:grow the focused pane'
+    'resize-master:resize the master pane'
+    'sync:toggle synchronize-panes'
+    'swap:swap with a neighbour'
+    'swap-pick:swap with a pane chosen in fzf'
+    'swap-biggest:swap with the largest pane'
+    'pick:the layout picker'
+    'cycle:the next layout in the cycle'
+    'undo:the previous layout'
+    'redo:the undone layout'
+    'smart-borders:hide borders around a lone pane'
+    'pane-jump:jump to any pane of any session'
+    'mark:name the pane'
+    'unmark:remove a name'
+    'jump:go to a named pane'
+    'scratchpad:a popup with its own session'
+    'preset:save or apply a preset'
+    'workspace:window N, created when missing'
+    'move-to-workspace:move the pane to window N'
+    'back-and-forth:the window last left'
+    'project:open a project in a new window'
+    'focus-back:the pane focused before'
+    'focus-forward:the pane focused after'
+    'dynamic-layout:the layout for the pane count'
+    'app-rules:act on the panes command'
+    'focus-record:record the focused pane'
+    'restore-layouts:apply every windows stored layout'
+    'info:this windows layout state'
+    'status:the layout for a status line'
+    'validate:check the stored layout'
+    'help-overlay:the keys, in a popup'
+    'apply:bind the keys and hooks now'
+    'doctor:check this machine'
+    'version:print the version'
+    'help:print this page'
+  )
+
+  _arguments \
+    '--json[info prints one JSON object]' \
+    '--theme[colours of the terminal interface]:theme:(kodougu catppuccin-mocha catppuccin-latte dracula nord gruvbox tokyo-night mono)' \
+    '--auto-apply[the auto_apply setting]:value:' \
+    '--dynamic-layout[the dynamic_layout setting]:value:' \
+    '--app-rules[the app_rules setting]:value:' \
+    '--default-layout[the default_layout setting]:value:' \
+    '--default-orientation[the default_orientation setting]:value:' \
+    '--split-ratio[the split_ratio setting]:value:' \
+    '--master-ratio[the master_ratio setting]:value:' \
+    '--main-center-ratio[the main_center_ratio setting]:value:' \
+    '--resize-step[the resize_step setting]:value:' \
+    '--focus-resize[the focus_resize setting]:value:' \
+    '--focus-ratio[the focus_ratio setting]:value:' \
+    '--focus-history[the focus_history setting]:value:' \
+    '--focus-max[the focus_max setting]:value:' \
+    '--cycle-layouts[the cycle_layouts setting]:value:' \
+    '--alt-keys[the alt_keys setting]:value:' \
+    '--navigator[the navigator setting]:value:' \
+    '--workspaces[the workspaces setting]:value:' \
+    '--shiftnum[the shiftnum setting]:value:' \
+    '--project-dir[the project_dir setting]:value:_files -/' \
+    '--project-depth[the project_depth setting]:value:' \
+    '--scratch-width[the scratch_width setting]:value:' \
+    '--scratch-height[the scratch_height setting]:value:' \
+    '--pick-width[the pick_width setting]:value:' \
+    '--pick-height[the pick_height setting]:value:' \
+    '--pick-preview-width[the pick_preview_width setting]:value:' \
+    '--jump-width[the jump_width setting]:value:' \
+    '--jump-height[the jump_height setting]:value:' \
+    '--jump-preview-width[the jump_preview_width setting]:value:' \
+    '--help-width[the help_width setting]:value:' \
+    '--help-height[the help_height setting]:value:' \
+    '--smart-borders[the smart_borders setting]:value:' \
+    '--border-status[the border_status setting]:value:' \
+    '--warn-conflicts[the warn_conflicts setting]:value:' \
+    '--enable-logging[the enable_logging setting]:value:' \
+    '--key-dwindle[the key_dwindle setting]:value:' \
+    '--key-spiral[the key_spiral setting]:value:' \
+    '--key-balance[the key_balance setting]:value:' \
+    '--key-equalize[the key_equalize setting]:value:' \
+    '--key-promote[the key_promote setting]:value:' \
+    '--key-rotate[the key_rotate setting]:value:' \
+    '--key-flip[the key_flip setting]:value:' \
+    '--key-circulate[the key_circulate setting]:value:' \
+    '--key-autotile[the key_autotile setting]:value:' \
+    '--key-cycle[the key_cycle setting]:value:' \
+    '--key-mark[the key_mark setting]:value:' \
+    '--key-jump[the key_jump setting]:value:' \
+    '--key-scratchpad[the key_scratchpad setting]:value:' \
+    '--key-main-vertical[the key_main_vertical setting]:value:' \
+    '--key-main-horizontal[the key_main_horizontal setting]:value:' \
+    '--key-master-grow[the key_master_grow setting]:value:' \
+    '--key-master-shrink[the key_master_shrink setting]:value:' \
+    '--key-sync[the key_sync setting]:value:' \
+    '--key-swap-up[the key_swap_up setting]:value:' \
+    '--key-swap-down[the key_swap_down setting]:value:' \
+    '--key-swap-left[the key_swap_left setting]:value:' \
+    '--key-swap-right[the key_swap_right setting]:value:' \
+    '--key-pick-layout[the key_pick_layout setting]:value:' \
+    '--key-pick-layout-alt[the key_pick_layout_alt setting]:value:' \
+    '--key-undo[the key_undo setting]:value:' \
+    '--key-redo[the key_redo setting]:value:' \
+    '--key-help[the key_help setting]:value:' \
+    '--key-swap-biggest[the key_swap_biggest setting]:value:' \
+    '--key-focus-back[the key_focus_back setting]:value:' \
+    '--key-focus-forward[the key_focus_forward setting]:value:' \
+    '--key-pane-jump[the key_pane_jump setting]:value:' \
+    '--key-project[the key_project setting]:value:' \
+    '--key-back-and-forth[the key_back_and_forth setting]:value:' \
+    '1:command:->command'
+
+  if [[ "${state}" == command ]]; then
+    _describe 'command' commands
+  fi
+}
+
+_tiling_revamped "$@"

@@ -1,0 +1,149 @@
+$ tiling-revamped help
+tiling-revamped - tiling window management for tmux
+
+usage:
+  tiling-revamped layout NAME [FLAGS]     dwindle, spiral, grid, main-vertical,
+                                          main-horizontal, main-center,
+                                          monocle or deck
+  tiling-revamped balance                 reset the splits of the layout
+  tiling-revamped equalize                even the panes, ignoring the layout
+  tiling-revamped rotate [90|180|270]     turn a dwindle or spiral layout
+  tiling-revamped flip [h|v]              mirror a dwindle or spiral layout
+  tiling-revamped promote                 swap the pane with the master
+  tiling-revamped circulate [next|prev]   shift every pane one place
+  tiling-revamped autosplit               split along the longer side
+  tiling-revamped focus-resize            grow the focused pane
+  tiling-revamped resize-master [grow|shrink]
+                                          resize the master pane
+  tiling-revamped sync                    toggle synchronize-panes
+  tiling-revamped swap [U|D|L|R]          swap with a neighbour
+  tiling-revamped swap-pick               swap with a pane chosen in fzf
+  tiling-revamped swap-biggest            swap with the largest pane
+  tiling-revamped pick                    the layout picker
+  tiling-revamped cycle [next|prev]       the next layout in the cycle
+  tiling-revamped undo                    the previous layout
+  tiling-revamped redo                    the undone layout
+  tiling-revamped smart-borders           hide borders around a lone pane
+  tiling-revamped pane-jump               jump to any pane of any session
+  tiling-revamped mark NAME               name the pane
+  tiling-revamped unmark [NAME]           remove a name
+  tiling-revamped jump [NAME]             go to a named pane
+  tiling-revamped scratchpad [NAME] [COMMAND]
+                                          a popup with its own session
+  tiling-revamped preset save|apply [NAME]
+                                          save or apply a preset
+  tiling-revamped workspace N             window N, created when missing
+  tiling-revamped move-to-workspace N     move the pane to window N
+  tiling-revamped back-and-forth          the window last left
+  tiling-revamped project                 open a project in a new window
+  tiling-revamped focus-back              the pane focused before
+  tiling-revamped focus-forward           the pane focused after
+  tiling-revamped dynamic-layout          the layout for the pane count
+  tiling-revamped app-rules               act on the pane's command
+  tiling-revamped focus-record            record the focused pane
+  tiling-revamped restore-layouts         apply every window's stored layout
+  tiling-revamped info                    this window's layout state
+  tiling-revamped status                  the layout for a status line
+  tiling-revamped validate [fix]          check the stored layout
+  tiling-revamped help-overlay            the keys, in a popup
+  tiling-revamped apply                   bind the keys and hooks now
+  tiling-revamped doctor                  check this machine
+  tiling-revamped version                 print the version
+  tiling-revamped help                    print this page
+
+options:
+  --json           info prints one JSON object
+  --theme NAME     the look: kodougu, catppuccin-mocha, catppuccin-latte,
+                   dracula, nord, gruvbox, tokyo-night or mono
+  --SETTING VALUE  any tmux option below, named with dashes, such as
+                   --split-ratio 60 or --key-dwindle off
+
+environment:
+  TILING_REVAMPED_SETTING  any tmux option below in capitals, such as
+                           TILING_REVAMPED_SPLIT_RATIO
+  TILING_REVAMPED_THEME    the look, when --theme is not given
+  TILING_REVAMPED_ACCENT   a colour such as #CBA6F7 for the accent
+  KODOUGU_THEME            the family look, when neither is given
+  KODOUGU_ACCENT           the family accent, when the tool's is unset
+  NO_COLOR                 turn colour off
+
+tmux options:
+  @tiling_revamped_auto_apply          reapply the layout on change (1)
+  @tiling_revamped_enabled             window option, 1 or 0 for that window
+  @tiling_revamped_dynamic_layout      count:layout pairs (empty)
+  @tiling_revamped_app_rules           pattern:action lines (empty)
+  @tiling_revamped_default_layout      layout of every new window (empty)
+  @tiling_revamped_default_orientation BSP flags of a new window (brvc)
+  @tiling_revamped_split_ratio         first BSP split, 20 to 80 (50)
+  @tiling_revamped_master_ratio        master size, 20 to 90 (60)
+  @tiling_revamped_main_center_ratio   center width, 20 to 90 (60)
+  @tiling_revamped_resize_step         percent per resize, 1 to 20 (5)
+  @tiling_revamped_focus_resize        1 grows the focused pane (0)
+  @tiling_revamped_focus_ratio         its size, 10 to 90 (62)
+  @tiling_revamped_focus_history       1 records focus (0)
+  @tiling_revamped_focus_max           history entries, 2 to 500 (20)
+  @tiling_revamped_cycle_layouts       the cycle order (all eight)
+  @tiling_revamped_alt_keys            1 binds in the root table (0)
+  @tiling_revamped_navigator           1 binds vim-aware M-h to M-l (0)
+  @tiling_revamped_workspaces          1 binds M-0 to M-9, with alt_keys (0)
+  @tiling_revamped_shiftnum            Shift plus 1 to 0 (!@#$%^&*())
+  @tiling_revamped_project_dir         root of the project launcher (empty)
+  @tiling_revamped_project_depth       folder depth searched (1)
+  @tiling_revamped_scratch_width       scratchpad width (80%)
+  @tiling_revamped_scratch_height      scratchpad height (75%)
+  @tiling_revamped_pick_width          picker width (60%)
+  @tiling_revamped_pick_height         picker height (40%)
+  @tiling_revamped_pick_preview_width  picker preview width (60%)
+  @tiling_revamped_jump_width          pane jumper width (70%)
+  @tiling_revamped_jump_height         pane jumper height (60%)
+  @tiling_revamped_jump_preview_width  pane jumper preview width (60%)
+  @tiling_revamped_help_width          help overlay width (50%)
+  @tiling_revamped_help_height         help overlay height (60%)
+  @tiling_revamped_smart_borders       1 hides a lone pane's border (0)
+  @tiling_revamped_border_status       border status restored (top)
+  @tiling_revamped_warn_conflicts      0 silences key conflicts (1)
+  @tiling_revamped_enable_logging      1 logs errors (0)
+  @tiling_revamped_key_dwindle         (M-D)
+  @tiling_revamped_key_spiral          (M-S)
+  @tiling_revamped_key_balance         (M-B)
+  @tiling_revamped_key_equalize        (M-E)
+  @tiling_revamped_key_promote         (M-M)
+  @tiling_revamped_key_rotate          (M-R)
+  @tiling_revamped_key_flip            (M-F)
+  @tiling_revamped_key_circulate       (M-C)
+  @tiling_revamped_key_autotile        (M-A)
+  @tiling_revamped_key_cycle           (M-O)
+  @tiling_revamped_key_mark            (M-K)
+  @tiling_revamped_key_jump            (M-J)
+  @tiling_revamped_key_scratchpad      (M-T)
+  @tiling_revamped_key_main_vertical   (M-V)
+  @tiling_revamped_key_main_horizontal (M-H)
+  @tiling_revamped_key_master_grow     (M-G)
+  @tiling_revamped_key_master_shrink   (M-X)
+  @tiling_revamped_key_sync            (M-Y)
+  @tiling_revamped_key_swap_up         (unbound)
+  @tiling_revamped_key_swap_down       (unbound)
+  @tiling_revamped_key_swap_left       (unbound)
+  @tiling_revamped_key_swap_right      (unbound)
+  @tiling_revamped_key_pick_layout     (M-L)
+  @tiling_revamped_key_pick_layout_alt root Alt key for the picker (unbound)
+  @tiling_revamped_key_undo            (M-U)
+  @tiling_revamped_key_redo            (M-Z)
+  @tiling_revamped_key_help            (M-I)
+  @tiling_revamped_key_swap_biggest    (M-W)
+  @tiling_revamped_key_focus_back      (M-P)
+  @tiling_revamped_key_focus_forward   (M-N)
+  @tiling_revamped_key_pane_jump       (M-Q)
+  @tiling_revamped_key_project         project launcher (unbound)
+  @tiling_revamped_key_back_and_forth  in workspace mode (Tab)
+  @revamped_theme                      the family look (kodougu)
+
+notes:
+  A key option set to off or none binds nothing. An option set to nothing
+  means its default. Keys follow the prefix unless alt_keys is 1.
+
+examples:
+  tiling-revamped layout dwindle brvc
+  tiling-revamped preset save dev
+  tiling-revamped doctor
+exit 0

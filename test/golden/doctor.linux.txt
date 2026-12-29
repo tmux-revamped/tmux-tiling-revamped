@@ -1,0 +1,16 @@
+$ tiling-revamped doctor
+tmux               ok       <path>, 3.8
+fzf                missing  needed by the pickers, brew install fzf or apt install fzf
+fd                 missing  optional, the project launcher uses find without it
+gum                ok       <path>
+settings           ok       every option holds a value it knows
+keys               ok       no default key was already bound
+awk                ok       <path>, <flavor>
+sed                ok       <path>, <flavor>
+tr                 ok       <path>, <flavor>
+grep               ok       <path>, <flavor>
+sort               ok       <path>, <flavor>
+find               ok       <path>, <flavor>
+date               ok       <path>, <flavor>
+ps                 ok       <path>, <flavor>
+exit 0

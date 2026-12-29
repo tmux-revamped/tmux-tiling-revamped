@@ -1,20 +1,23 @@
 #!/usr/bin/env bats
 
-setup() {
-  REPO_DIR="${BATS_TEST_DIRNAME}/.."
-}
-
-@test "docs - every option the README documents is read by the plugin" {
+@test "docs - every relative README link points at an existing path" {
   # Arrange
-  local runtime_named="@tiling_revamped_enable_logging"
-  local option missing=""
+  local repo="${BATS_TEST_DIRNAME:-.}/.."
+  local target missing=""
+
+  local links
+  links="$(grep -oE '\]\([^)]+\)' "${repo}/README.md")"
 
   # Act
-  for option in $(grep -oE '@tiling_revamped_[a-z_]+' "${REPO_DIR}/README.md" | sort -u); do
-    [[ "${option}" == "${runtime_named}" ]] && continue
-    grep -rqF -- "${option}" "${REPO_DIR}/src" "${REPO_DIR}/tmux-tiling-revamped.tmux" \
-      || missing="${missing} ${option}"
-  done
+  while IFS= read -r target; do
+    target="${target#](}"
+    target="${target%)}"
+    case "${target}" in
+    '' | http://* | https://* | mailto:* | '#'*) continue ;;
+    *) ;;
+    esac
+    [[ -e "${repo}/${target%%#*}" ]] || missing="${missing} ${target}"
+  done <<<"${links}"
 
   # Assert
   [[ -z "${missing}" ]]
