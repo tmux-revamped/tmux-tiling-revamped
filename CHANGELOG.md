@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.0.5](https://github.com/tmux-revamped/tmux-tiling-revamped/compare/v3.0.4...v3.0.5) (2026-12-30)
+
+### Bug Fixes
+
+* **ci:** take the family Gemfile.lock ([d676e13](https://github.com/tmux-revamped/tmux-tiling-revamped/commit/d676e13661b32ee453194ed5c6ede3bbc6f41068))
+
 ## [3.0.4](https://github.com/tmux-revamped/tmux-tiling-revamped/compare/v3.0.3...v3.0.4) (2026-11-19)
 
 ### Bug Fixes
