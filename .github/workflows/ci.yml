@@ -197,7 +197,7 @@ jobs:
           sudo apt-get install -y -qq bats dash zsh fish tmux locales \
             "${extra[@]}"
           sudo locale-gen pt_BR.UTF-8 en_US.UTF-8 >/dev/null
-      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b
         if: matrix.coverage
         with:
           bundler-cache: true
@@ -264,7 +264,7 @@ jobs:
         env:
           HOMEBREW_REVAMPED_TOOLSET: ${{ matrix.toolset }}
         run: brew bundle --file Brewfile
-      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b
         if: matrix.coverage
         with:
           bundler-cache: true
