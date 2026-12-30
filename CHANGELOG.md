@@ -1,5 +1,20 @@
 # Changelog
 
+## [4.0.0](https://github.com/tmux-revamped/tmux-tiling-revamped/compare/v3.0.5...v4.0.0) (2026-12-30)
+
+### Build System
+
+* **release:** read breaking-change footers ([b01fd55](https://github.com/tmux-revamped/tmux-tiling-revamped/commit/b01fd55272b8660d0668e0033efa738180b213f0))
+
+### BREAKING CHANGES
+
+* **release:** 3.0.5 already holds the POSIX rewrite, which moved
+  the entry point from tmux-tiling-revamped.tmux to tiling-revamped.tmux
+  and replaced the scripts under src/ with bin/tiling-revamped;
+  [@tiling](https://github.com/tiling)_revamped_auto_apply defaults to 1, and a tmux option set to
+  nothing means its default. This release marks that break with a major
+  version.
+
 ## [3.0.5](https://github.com/tmux-revamped/tmux-tiling-revamped/compare/v3.0.4...v3.0.5) (2026-12-30)
 
 ### Bug Fixes
